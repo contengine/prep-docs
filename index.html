@@ -621,7 +621,9 @@ Check the status of the auto-tagging job. Once processing is complete, the respo
 <tr><td><code>status</code></td><td>Indicates whether the request was accepted: <code>"success"</code> (201) or <code>"failed"</code> (429 or 500).</td></tr>
 <tr><td><code>upload_id</code></td><td>Unique identifier (UUID) for this upload. Use it to poll processing status via <a href="#auto-tag-file-status-api">3.3 Auto tag file status API</a>.</td></tr>
 <tr><td><code>file_name</code></td><td>The name of the file that was submitted for auto-tagging.</td></tr>
-<tr><td><code>upload_url</code></td><td>Signed URL to <code>PUT</code> the file to, in order to begin processing (see <a href="#upload-file">3.2 Upload file</a>). Expires within 8 minutes.</td></tr>
+<tr><td><code>upload_url</code></td><td>Signed URL to <code>PUT</code> the file to, in order to begin processing (see <a href="#upload-file">3.2 Upload file</a>). Its actual expiry is given by <code>expires_at</code> below &mdash; don't assume a fixed TTL.</td></tr>
+<tr><td><code>submitted_at</code></td><td>When this request was accepted, as an ISO-8601 UTC timestamp.</td></tr>
+<tr><td><code>expires_at</code></td><td>When <code>upload_url</code> stops working, as an ISO-8601 UTC timestamp. Matches the TTL the link was actually signed with.</td></tr>
 <tr><td><code>error</code></td><td>Only present when <code>status</code> is <code>"failed"</code>. <code>"Rate limit exceeded. Retry in &lt;n&gt; seconds"</code>, where <code>&lt;n&gt;</code> is how many seconds to wait before calling this endpoint again.</td></tr>
 </tbody></table>
 <table><thead>
@@ -631,7 +633,9 @@ Check the status of the auto-tagging job. Once processing is complete, the respo
   <span class="nl">"status"</span><span class="p">:</span> <span class="s2">"success"</span><span class="p">,</span>
   <span class="nl">"upload_id"</span><span class="p">:</span> <span class="s2">"80193b9e-b456-4d68-b99b-0cd5360655fa"</span><span class="p">,</span>
   <span class="nl">"file_name"</span><span class="p">:</span> <span class="s2">"sample.pdf"</span><span class="p">,</span>
-  <span class="nl">"upload_url"</span><span class="p">:</span> <span class="s2">"https://static-storage-v3-continualengine.com/955ce07c-7612-4546-981c-e4a5ccdac7dd_samplepdf.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Credential=AKIAYTAIYRIXPC6PHFTY%2F20260724%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20260724T041500Z&amp;X-Amz-Expires=480&amp;X-Amz-SignedHeaders=host&amp;X-Amz-Signature=0f7b6a9c12fb838f86077585091991373370d2200abadad2a141bc4dcc3bd321"</span>
+  <span class="nl">"upload_url"</span><span class="p">:</span> <span class="s2">"https://static-storage-v3-continualengine.com/955ce07c-7612-4546-981c-e4a5ccdac7dd_samplepdf.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Credential=AKIAYTAIYRIXPC6PHFTY%2F20260724%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20260724T041500Z&amp;X-Amz-Expires=480&amp;X-Amz-SignedHeaders=host&amp;X-Amz-Signature=0f7b6a9c12fb838f86077585091991373370d2200abadad2a141bc4dcc3bd321"</span><span class="p">,</span>
+  <span class="nl">"submitted_at"</span><span class="p">:</span> <span class="s2">"2026-05-12T18:17:43Z"</span><span class="p">,</span>
+  <span class="nl">"expires_at"</span><span class="p">:</span> <span class="s2">"2026-05-12T18:25:43Z"</span>
 <span class="p">}</span></code></pre></td><td>201</td></tr>
 <tr><td>Rate limit exceeded</td><td><code>{"status": "failed", "error": "Rate limit exceeded. Retry in 30 seconds"}</code></td><td>429</td></tr>
 </tbody></table>
@@ -668,7 +672,9 @@ Check the status of the auto-tagging job. Once processing is complete, the respo
   <span class="nl">"status"</span><span class="p">:</span> <span class="s2">"success"</span><span class="p">,</span>
   <span class="nl">"upload_id"</span><span class="p">:</span> <span class="s2">"80193b9e-b456-4d68-b99b-0cd5360655fa"</span><span class="p">,</span>
   <span class="nl">"file_name"</span><span class="p">:</span> <span class="s2">"sample.pdf"</span><span class="p">,</span>
-  <span class="nl">"upload_url"</span><span class="p">:</span> <span class="s2">"https://static-storage-v3-continualengine.com/955ce07c-7612-4546-981c-e4a5ccdac7dd_samplepdf.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Credential=AKIAYTAIYRIXPC6PHFTY%2F20260724%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20260724T041500Z&amp;X-Amz-Expires=480&amp;X-Amz-SignedHeaders=host&amp;X-Amz-Signature=0f7b6a9c12fb838f86077585091991373370d2200abadad2a141bc4dcc3bd321"</span>
+  <span class="nl">"upload_url"</span><span class="p">:</span> <span class="s2">"https://static-storage-v3-continualengine.com/955ce07c-7612-4546-981c-e4a5ccdac7dd_samplepdf.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Credential=AKIAYTAIYRIXPC6PHFTY%2F20260724%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20260724T041500Z&amp;X-Amz-Expires=480&amp;X-Amz-SignedHeaders=host&amp;X-Amz-Signature=0f7b6a9c12fb838f86077585091991373370d2200abadad2a141bc4dcc3bd321"</span><span class="p">,</span>
+  <span class="nl">"submitted_at"</span><span class="p">:</span> <span class="s2">"2026-05-12T18:17:43Z"</span><span class="p">,</span>
+  <span class="nl">"expires_at"</span><span class="p">:</span> <span class="s2">"2026-05-12T18:25:43Z"</span>
 <span class="p">}</span>
 
 <span class="c1">// rate limit exceeded &mdash; 429</span>
@@ -721,15 +727,23 @@ Check the status of the auto-tagging job. Once processing is complete, the respo
 <tr><th>Key</th><th>Description</th></tr>
 </thead><tbody>
 <tr><td><code>status</code></td><td>Current processing state of the file: <code>queued</code>, <code>in-progress</code>, <code>completed</code>, or <code>failed</code>.</td></tr>
-<tr><td><code>download_url</code></td><td>Only present when <code>status</code> is <code>completed</code>. Signed download link for the tagged file. Expires within 8 minutes &mdash; if it expires, call this same endpoint again with the same <code>upload_id</code> to get a fresh <code>download_url</code>.</td></tr>
+<tr><td><code>submitted_at</code></td><td>When this file was accepted at init, as an ISO-8601 UTC timestamp. Present on every response regardless of <code>status</code> &mdash; including <code>queued</code>.</td></tr>
+<tr><td><code>last_updated_at</code></td><td>The last time anything in the pipeline touched this file, as an ISO-8601 UTC timestamp. Present on every response regardless of <code>status</code> &mdash; including <code>queued</code>. For a file that is still <code>queued</code>, this equals <code>submitted_at</code>: nothing has touched it yet.</td></tr>
+<tr><td><code>download_url</code></td><td>Only present when <code>status</code> is <code>completed</code>. Signed download link for the tagged file. Its actual expiry is given by <code>result.expires_at</code> below &mdash; if it expires, call this same endpoint again with the same <code>upload_id</code> to get a fresh <code>download_url</code>.</td></tr>
+<tr><td><code>result</code></td><td>Only present when <code>status</code> is <code>completed</code>. Object with integration details for this file &mdash; see the fields below.</td></tr>
+<tr><td><code>result.expires_at</code></td><td>When <code>download_url</code> stops working, as an ISO-8601 UTC timestamp. Matches the TTL the link was actually signed with.</td></tr>
+<tr><td><code>result.original_page_count</code></td><td>Page count of the file as submitted.</td></tr>
+<tr><td><code>result.remediated_page_count</code></td><td>Page count of the tagged output.</td></tr>
+<tr><td><code>result.processing_duration_seconds</code></td><td>Wall-clock time, in seconds, the pipeline spent processing this file. <code>null</code> if not recorded for this file.</td></tr>
 <tr><td><code>error</code></td><td>Only present when <code>status</code> is <code>failed</code>. Human-readable description of what went wrong.</td></tr>
 </tbody></table>
 <table><thead>
 <tr><th>Status of autotag</th><th>Response JSON</th><th>Status code</th></tr>
 </thead><tbody>
-<tr><td>In Progress</td><td><code>{"status": "in-progress"}</code></td><td>200</td></tr>
-<tr><td>Completed</td><td><code>{"status": "completed", "download_url": "https://static-storage-v3-continualengine.com/media/tagged/sample.pdf?sign=20dppoi2nd29y4-d2bom11lo9aslciem"}</code></td><td>200</td></tr>
-<tr><td>Failed</td><td><code>{"status": "failed", "error": "The file is corrupt."}</code></td><td>422</td></tr>
+<tr><td>Queued</td><td><code>{"status": "queued", "submitted_at": "2026-05-12T18:17:43Z", "last_updated_at": "2026-05-12T18:17:43Z"}</code></td><td>200</td></tr>
+<tr><td>In Progress</td><td><code>{"status": "in-progress", "submitted_at": "2026-05-12T18:17:43Z", "last_updated_at": "2026-05-12T18:18:09Z"}</code></td><td>200</td></tr>
+<tr><td>Completed</td><td><code>{"status": "completed", "submitted_at": "2026-05-12T18:17:43Z", "last_updated_at": "2026-05-12T18:20:18Z", "download_url": "https://static-storage-v3-continualengine.com/media/tagged/sample.pdf?sign=20dppoi2nd29y4-d2bom11lo9aslciem", "result": {"expires_at": "2026-05-12T18:25:43Z", "original_page_count": 2, "remediated_page_count": 2, "processing_duration_seconds": 155.22, "report": ""}}</code></td><td>200</td></tr>
+<tr><td>Failed</td><td><code>{"status": "failed", "submitted_at": "2026-05-12T18:17:43Z", "last_updated_at": "2026-05-12T18:18:52Z", "error": "The file is corrupt."}</code></td><td>422</td></tr>
 </tbody></table>
   </div>
   <div class="code-col"><div class="section-heading">3.3 Auto tag file status API</div><h3 class="col-label">Request</h3><div class="code-block lang-python">
@@ -760,17 +774,42 @@ Check the status of the auto-tagging job. Once processing is complete, the respo
 <span class="nt">--data</span> <span class="s1">'{"upload_id": "80193b9e-b456-4d68-b99b-0cd5360655fa"}'</span></code></pre>
 </div><h3 class="col-label">Response</h3><div class="code-block lang-json  always">
   <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-  <pre class="highlight"><code><span class="c1">// in progress &mdash; 200</span>
-<span class="p">{</span> <span class="nl">"status"</span><span class="p">:</span> <span class="s2">"in-progress"</span> <span class="p">}</span>
+  <pre class="highlight"><code><span class="c1">// queued &mdash; 200</span>
+<span class="p">{</span>
+  <span class="nl">"status"</span><span class="p">:</span> <span class="s2">"queued"</span><span class="p">,</span>
+  <span class="nl">"submitted_at"</span><span class="p">:</span> <span class="s2">"2026-05-12T18:17:43Z"</span><span class="p">,</span>
+  <span class="nl">"last_updated_at"</span><span class="p">:</span> <span class="s2">"2026-05-12T18:17:43Z"</span>
+<span class="p">}</span>
+
+<span class="c1">// in progress &mdash; 200</span>
+<span class="p">{</span>
+  <span class="nl">"status"</span><span class="p">:</span> <span class="s2">"in-progress"</span><span class="p">,</span>
+  <span class="nl">"submitted_at"</span><span class="p">:</span> <span class="s2">"2026-05-12T18:17:43Z"</span><span class="p">,</span>
+  <span class="nl">"last_updated_at"</span><span class="p">:</span> <span class="s2">"2026-05-12T18:18:09Z"</span>
+<span class="p">}</span>
 
 <span class="c1">// completed &mdash; 200</span>
 <span class="p">{</span>
   <span class="nl">"status"</span><span class="p">:</span> <span class="s2">"completed"</span><span class="p">,</span>
-  <span class="nl">"download_url"</span><span class="p">:</span> <span class="s2">"https://static-storage-v3-continualengine.com/media/tagged/sample.pdf?sign=20dppoi2nd29y4-d2bom11lo9aslciem"</span>
+  <span class="nl">"submitted_at"</span><span class="p">:</span> <span class="s2">"2026-05-12T18:17:43Z"</span><span class="p">,</span>
+  <span class="nl">"last_updated_at"</span><span class="p">:</span> <span class="s2">"2026-05-12T18:20:18Z"</span><span class="p">,</span>
+  <span class="nl">"download_url"</span><span class="p">:</span> <span class="s2">"https://static-storage-v3-continualengine.com/media/tagged/sample.pdf?sign=20dppoi2nd29y4-d2bom11lo9aslciem"</span><span class="p">,</span>
+  <span class="nl">"result"</span><span class="p">:</span> <span class="p">{</span>
+    <span class="nl">"expires_at"</span><span class="p">:</span> <span class="s2">"2026-05-12T18:25:43Z"</span><span class="p">,</span>
+    <span class="nl">"original_page_count"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span>
+    <span class="nl">"remediated_page_count"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span>
+    <span class="nl">"processing_duration_seconds"</span><span class="p">:</span> <span class="mi">155.22</span><span class="p">,</span>
+    <span class="nl">"report"</span><span class="p">:</span> <span class="s2">""</span>
+  <span class="p">}</span>
 <span class="p">}</span>
 
 <span class="c1">// failed &mdash; 422</span>
-<span class="p">{</span> <span class="nl">"status"</span><span class="p">:</span> <span class="s2">"failed"</span><span class="p">,</span> <span class="nl">"error"</span><span class="p">:</span> <span class="s2">"The file is corrupt."</span> <span class="p">}</span></code></pre>
+<span class="p">{</span>
+  <span class="nl">"status"</span><span class="p">:</span> <span class="s2">"failed"</span><span class="p">,</span>
+  <span class="nl">"submitted_at"</span><span class="p">:</span> <span class="s2">"2026-05-12T18:17:43Z"</span><span class="p">,</span>
+  <span class="nl">"last_updated_at"</span><span class="p">:</span> <span class="s2">"2026-05-12T18:18:52Z"</span><span class="p">,</span>
+  <span class="nl">"error"</span><span class="p">:</span> <span class="s2">"The file is corrupt."</span>
+<span class="p">}</span></code></pre>
 </div><figure class="result-image">
   <!-- <img src="./PREP_Auto_Tag_API_documentation_files/ping-status-postman.png" alt="Fetch processing status &amp;mdash; Postman example"> -->
   <!-- <figcaption>Fetch processing status &mdash; Postman example</figcaption> -->
@@ -798,7 +837,10 @@ Check the status of the auto-tagging job. Once processing is complete, the respo
   "upload_id": "51debdae-88a8-4138-a954-42c7f1dd7ff2",
   "file_name": "sample1.pdf",
   "batch_id": "96430b40-92d3-4d60-90dd-535a49fbce8d",
-  "upload_url": "https://static-storage-v3-continualengine.com/51debdae-88a8-4138-a954-42c7f1dd7ff2_sample1.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Credential=AKIAYTAIYRIXPC6PHFTY%2F20260724%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20260724T041500Z&amp;X-Amz-Expires=480&amp;X-Amz-SignedHeaders=host&amp;X-Amz-Signature=0f7b6a9c12fb838f86077585091991373370d2200abadad2a141bc4dcc3bd321"
+  "upload_url": "https://static-storage-v3-continualengine.com/51debdae-88a8-4138-a954-42c7f1dd7ff2_sample1.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Credential=AKIAYTAIYRIXPC6PHFTY%2F20260724%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20260724T041500Z&amp;X-Amz-Expires=480&amp;X-Amz-SignedHeaders=host&amp;X-Amz-Signature=0f7b6a9c12fb838f86077585091991373370d2200abadad2a141bc4dcc3bd321",
+  "source_file_path": "files/sources/autotags/51debdae-88a8-4138-a954-42c7f1dd7ff2_20260724041500_sample1.pdf",
+  "submitted_at": "2026-05-12T18:17:43Z",
+  "expires_at": "2026-05-12T18:25:43Z"
 }</code></pre>
 <table><thead>
 <tr><th>Key</th><th>Description</th></tr>
@@ -807,7 +849,10 @@ Check the status of the auto-tagging job. Once processing is complete, the respo
 <tr><td><code>upload_id</code></td><td>Unique identifier (UUID) for this file within the batch. Use it with <a href="#auto-tag-file-status-api">3.3 Auto tag file status API</a> to check this one file's status individually.</td></tr>
 <tr><td><code>file_name</code></td><td>The name of this file as submitted in the batch payload.</td></tr>
 <tr><td><code>batch_id</code></td><td>Identifier shared by every file in this batch. Use it with <a href="#auto-tag-batch-status-api">3.5 Auto tag batch status API</a> to poll the whole batch's status at once.</td></tr>
-<tr><td><code>upload_url</code></td><td>Signed URL to <code>PUT</code> this specific file to, in order to begin processing (see <a href="#upload-file">3.2 Upload file</a>). Expires within 8 minutes. Each file in the batch gets its own <code>upload_url</code>.</td></tr>
+<tr><td><code>upload_url</code></td><td>Signed URL to <code>PUT</code> this specific file to, in order to begin processing (see <a href="#upload-file">3.2 Upload file</a>). Its actual expiry is given by <code>expires_at</code> below &mdash; don't assume a fixed TTL. Each file in the batch gets its own <code>upload_url</code>.</td></tr>
+<tr><td><code>source_file_path</code></td><td>The S3 key this file's <code>upload_url</code> points to &mdash; the same path the <code>PUT</code> in step 3.4.2 writes to. Informational; not needed to complete the upload.</td></tr>
+<tr><td><code>submitted_at</code></td><td>When this request was accepted, as an ISO-8601 UTC timestamp. Shared by every file in the batch.</td></tr>
+<tr><td><code>expires_at</code></td><td>When this file's <code>upload_url</code> stops working, as an ISO-8601 UTC timestamp. The same 8-minute TTL as <code>upload_url</code>, shared by every file in the batch.</td></tr>
 </tbody></table>
 <table><thead>
 <tr><th>Response JSON</th><th>Status code</th></tr>
@@ -818,14 +863,20 @@ Check the status of the auto-tagging job. Once processing is complete, the respo
     <span class="nl">"upload_id"</span><span class="p">:</span> <span class="s2">"51debdae-88a8-4138-a954-42c7f1dd7ff2"</span><span class="p">,</span>
     <span class="nl">"file_name"</span><span class="p">:</span> <span class="s2">"sample1.pdf"</span><span class="p">,</span>
     <span class="nl">"batch_id"</span><span class="p">:</span> <span class="s2">"96430b40-92d3-4d60-90dd-535a49fbce8d"</span><span class="p">,</span>
-    <span class="nl">"upload_url"</span><span class="p">:</span> <span class="s2">"https://static-storage-v3-continualengine.com/51debdae-88a8-4138-a954-42c7f1dd7ff2_sample1.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Credential=AKIAYTAIYRIXPC6PHFTY%2F20260724%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20260724T041500Z&amp;X-Amz-Expires=480&amp;X-Amz-SignedHeaders=host&amp;X-Amz-Signature=0f7b6a9c12fb838f86077585091991373370d2200abadad2a141bc4dcc3bd321"</span>
+    <span class="nl">"upload_url"</span><span class="p">:</span> <span class="s2">"https://static-storage-v3-continualengine.com/51debdae-88a8-4138-a954-42c7f1dd7ff2_sample1.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Credential=AKIAYTAIYRIXPC6PHFTY%2F20260724%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20260724T041500Z&amp;X-Amz-Expires=480&amp;X-Amz-SignedHeaders=host&amp;X-Amz-Signature=0f7b6a9c12fb838f86077585091991373370d2200abadad2a141bc4dcc3bd321"</span><span class="p">,</span>
+    <span class="nl">"source_file_path"</span><span class="p">:</span> <span class="s2">"files/sources/autotags/51debdae-88a8-4138-a954-42c7f1dd7ff2_20260724041500_sample1.pdf"</span><span class="p">,</span>
+    <span class="nl">"submitted_at"</span><span class="p">:</span> <span class="s2">"2026-05-12T18:17:43Z"</span><span class="p">,</span>
+    <span class="nl">"expires_at"</span><span class="p">:</span> <span class="s2">"2026-05-12T18:25:43Z"</span>
   <span class="p">},</span>
   <span class="p">{</span>
     <span class="nl">"status"</span><span class="p">:</span> <span class="s2">"success"</span><span class="p">,</span>
     <span class="nl">"upload_id"</span><span class="p">:</span> <span class="s2">"95199cf7-94a1-4b8b-b1c3-6aa545cef694"</span><span class="p">,</span>
     <span class="nl">"file_name"</span><span class="p">:</span> <span class="s2">"sample2.pdf"</span><span class="p">,</span>
     <span class="nl">"batch_id"</span><span class="p">:</span> <span class="s2">"96430b40-92d3-4d60-90dd-535a49fbce8d"</span><span class="p">,</span>
-    <span class="nl">"upload_url"</span><span class="p">:</span> <span class="s2">"https://static-storage-v3-continualengine.com/95199cf7-94a1-4b8b-b1c3-6aa545cef694_sample2.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Credential=AKIAYTAIYRIXPC6PHFTY%2F20260724%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20260724T041500Z&amp;X-Amz-Expires=480&amp;X-Amz-SignedHeaders=host&amp;X-Amz-Signature=0f7b6a9c12fb838f86077585091991373370d2200abadad2a141bc4dcc3bd321"</span>
+    <span class="nl">"upload_url"</span><span class="p">:</span> <span class="s2">"https://static-storage-v3-continualengine.com/95199cf7-94a1-4b8b-b1c3-6aa545cef694_sample2.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Credential=AKIAYTAIYRIXPC6PHFTY%2F20260724%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20260724T041500Z&amp;X-Amz-Expires=480&amp;X-Amz-SignedHeaders=host&amp;X-Amz-Signature=0f7b6a9c12fb838f86077585091991373370d2200abadad2a141bc4dcc3bd321"</span><span class="p">,</span>
+    <span class="nl">"source_file_path"</span><span class="p">:</span> <span class="s2">"files/sources/autotags/95199cf7-94a1-4b8b-b1c3-6aa545cef694_20260724041500_sample2.pdf"</span><span class="p">,</span>
+    <span class="nl">"submitted_at"</span><span class="p">:</span> <span class="s2">"2026-05-12T18:17:43Z"</span><span class="p">,</span>
+    <span class="nl">"expires_at"</span><span class="p">:</span> <span class="s2">"2026-05-12T18:25:43Z"</span>
   <span class="p">},</span>
   <span class="c1">........,</span>
   <span class="c1">........,</span>
@@ -856,35 +907,50 @@ Check the status of the auto-tagging job. Once processing is complete, the respo
     <span class="nl">"upload_id"</span><span class="p">:</span> <span class="s2">"51debdae-88a8-4138-a954-42c7f1dd7ff2"</span><span class="p">,</span>
     <span class="nl">"file_name"</span><span class="p">:</span> <span class="s2">"sample1.pdf"</span><span class="p">,</span>
     <span class="nl">"batch_id"</span><span class="p">:</span> <span class="s2">"96430b40-92d3-4d60-90dd-535a49fbce8d"</span><span class="p">,</span>
-    <span class="nl">"upload_url"</span><span class="p">:</span> <span class="s2">"https://static-storage-v3-continualengine.com/51debdae-88a8-4138-a954-42c7f1dd7ff2_sample1.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Credential=AKIAYTAIYRIXPC6PHFTY%2F20260724%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20260724T041500Z&amp;X-Amz-Expires=480&amp;X-Amz-SignedHeaders=host&amp;X-Amz-Signature=0f7b6a9c12fb838f86077585091991373370d2200abadad2a141bc4dcc3bd321"</span>
+    <span class="nl">"upload_url"</span><span class="p">:</span> <span class="s2">"https://static-storage-v3-continualengine.com/51debdae-88a8-4138-a954-42c7f1dd7ff2_sample1.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Credential=AKIAYTAIYRIXPC6PHFTY%2F20260724%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20260724T041500Z&amp;X-Amz-Expires=480&amp;X-Amz-SignedHeaders=host&amp;X-Amz-Signature=0f7b6a9c12fb838f86077585091991373370d2200abadad2a141bc4dcc3bd321"</span><span class="p">,</span>
+    <span class="nl">"source_file_path"</span><span class="p">:</span> <span class="s2">"files/sources/autotags/51debdae-88a8-4138-a954-42c7f1dd7ff2_20260724041500_sample1.pdf"</span><span class="p">,</span>
+    <span class="nl">"submitted_at"</span><span class="p">:</span> <span class="s2">"2026-05-12T18:17:43Z"</span><span class="p">,</span>
+    <span class="nl">"expires_at"</span><span class="p">:</span> <span class="s2">"2026-05-12T18:25:43Z"</span>
   <span class="p">},</span>
   <span class="p">{</span>
     <span class="nl">"status"</span><span class="p">:</span> <span class="s2">"success"</span><span class="p">,</span>
     <span class="nl">"upload_id"</span><span class="p">:</span> <span class="s2">"95199cf7-94a1-4b8b-b1c3-6aa545cef694"</span><span class="p">,</span>
     <span class="nl">"file_name"</span><span class="p">:</span> <span class="s2">"sample2.pdf"</span><span class="p">,</span>
     <span class="nl">"batch_id"</span><span class="p">:</span> <span class="s2">"96430b40-92d3-4d60-90dd-535a49fbce8d"</span><span class="p">,</span>
-    <span class="nl">"upload_url"</span><span class="p">:</span> <span class="s2">"https://static-storage-v3-continualengine.com/95199cf7-94a1-4b8b-b1c3-6aa545cef694_sample2.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Credential=AKIAYTAIYRIXPC6PHFTY%2F20260724%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20260724T041500Z&amp;X-Amz-Expires=480&amp;X-Amz-SignedHeaders=host&amp;X-Amz-Signature=0f7b6a9c12fb838f86077585091991373370d2200abadad2a141bc4dcc3bd321"</span>
+    <span class="nl">"upload_url"</span><span class="p">:</span> <span class="s2">"https://static-storage-v3-continualengine.com/95199cf7-94a1-4b8b-b1c3-6aa545cef694_sample2.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Credential=AKIAYTAIYRIXPC6PHFTY%2F20260724%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20260724T041500Z&amp;X-Amz-Expires=480&amp;X-Amz-SignedHeaders=host&amp;X-Amz-Signature=0f7b6a9c12fb838f86077585091991373370d2200abadad2a141bc4dcc3bd321"</span><span class="p">,</span>
+    <span class="nl">"source_file_path"</span><span class="p">:</span> <span class="s2">"files/sources/autotags/95199cf7-94a1-4b8b-b1c3-6aa545cef694_20260724041500_sample2.pdf"</span><span class="p">,</span>
+    <span class="nl">"submitted_at"</span><span class="p">:</span> <span class="s2">"2026-05-12T18:17:43Z"</span><span class="p">,</span>
+    <span class="nl">"expires_at"</span><span class="p">:</span> <span class="s2">"2026-05-12T18:25:43Z"</span>
   <span class="p">},</span>
   <span class="p">{</span>
     <span class="nl">"status"</span><span class="p">:</span> <span class="s2">"success"</span><span class="p">,</span>
     <span class="nl">"upload_id"</span><span class="p">:</span> <span class="s2">"8f8b4b28-bd74-4009-97cf-e4ba6d047339"</span><span class="p">,</span>
     <span class="nl">"file_name"</span><span class="p">:</span> <span class="s2">"sample3.pdf"</span><span class="p">,</span>
     <span class="nl">"batch_id"</span><span class="p">:</span> <span class="s2">"96430b40-92d3-4d60-90dd-535a49fbce8d"</span><span class="p">,</span>
-    <span class="nl">"upload_url"</span><span class="p">:</span> <span class="s2">"https://static-storage-v3-continualengine.com/8f8b4b28-bd74-4009-97cf-e4ba6d047339_sample3.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Credential=AKIAYTAIYRIXPC6PHFTY%2F20260724%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20260724T041500Z&amp;X-Amz-Expires=480&amp;X-Amz-SignedHeaders=host&amp;X-Amz-Signature=0f7b6a9c12fb838f86077585091991373370d2200abadad2a141bc4dcc3bd321"</span>
+    <span class="nl">"upload_url"</span><span class="p">:</span> <span class="s2">"https://static-storage-v3-continualengine.com/8f8b4b28-bd74-4009-97cf-e4ba6d047339_sample3.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Credential=AKIAYTAIYRIXPC6PHFTY%2F20260724%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20260724T041500Z&amp;X-Amz-Expires=480&amp;X-Amz-SignedHeaders=host&amp;X-Amz-Signature=0f7b6a9c12fb838f86077585091991373370d2200abadad2a141bc4dcc3bd321"</span><span class="p">,</span>
+    <span class="nl">"source_file_path"</span><span class="p">:</span> <span class="s2">"files/sources/autotags/8f8b4b28-bd74-4009-97cf-e4ba6d047339_20260724041500_sample3.pdf"</span><span class="p">,</span>
+    <span class="nl">"submitted_at"</span><span class="p">:</span> <span class="s2">"2026-05-12T18:17:43Z"</span><span class="p">,</span>
+    <span class="nl">"expires_at"</span><span class="p">:</span> <span class="s2">"2026-05-12T18:25:43Z"</span>
   <span class="p">},</span>
   <span class="p">{</span>
     <span class="nl">"status"</span><span class="p">:</span> <span class="s2">"success"</span><span class="p">,</span>
     <span class="nl">"upload_id"</span><span class="p">:</span> <span class="s2">"657db789-953c-4828-865c-ef0ef43b97a1"</span><span class="p">,</span>
     <span class="nl">"file_name"</span><span class="p">:</span> <span class="s2">"sample4.pdf"</span><span class="p">,</span>
     <span class="nl">"batch_id"</span><span class="p">:</span> <span class="s2">"96430b40-92d3-4d60-90dd-535a49fbce8d"</span><span class="p">,</span>
-    <span class="nl">"upload_url"</span><span class="p">:</span> <span class="s2">"https://static-storage-v3-continualengine.com/657db789-953c-4828-865c-ef0ef43b97a1_sample4.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Credential=AKIAYTAIYRIXPC6PHFTY%2F20260724%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20260724T041500Z&amp;X-Amz-Expires=480&amp;X-Amz-SignedHeaders=host&amp;X-Amz-Signature=0f7b6a9c12fb838f86077585091991373370d2200abadad2a141bc4dcc3bd321"</span>
+    <span class="nl">"upload_url"</span><span class="p">:</span> <span class="s2">"https://static-storage-v3-continualengine.com/657db789-953c-4828-865c-ef0ef43b97a1_sample4.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Credential=AKIAYTAIYRIXPC6PHFTY%2F20260724%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20260724T041500Z&amp;X-Amz-Expires=480&amp;X-Amz-SignedHeaders=host&amp;X-Amz-Signature=0f7b6a9c12fb838f86077585091991373370d2200abadad2a141bc4dcc3bd321"</span><span class="p">,</span>
+    <span class="nl">"source_file_path"</span><span class="p">:</span> <span class="s2">"files/sources/autotags/657db789-953c-4828-865c-ef0ef43b97a1_20260724041500_sample4.pdf"</span><span class="p">,</span>
+    <span class="nl">"submitted_at"</span><span class="p">:</span> <span class="s2">"2026-05-12T18:17:43Z"</span><span class="p">,</span>
+    <span class="nl">"expires_at"</span><span class="p">:</span> <span class="s2">"2026-05-12T18:25:43Z"</span>
   <span class="p">},</span>
   <span class="p">{</span>
     <span class="nl">"status"</span><span class="p">:</span> <span class="s2">"success"</span><span class="p">,</span>
     <span class="nl">"upload_id"</span><span class="p">:</span> <span class="s2">"73179df7-c0a2-492a-8dbc-a925c07d9a24"</span><span class="p">,</span>
     <span class="nl">"file_name"</span><span class="p">:</span> <span class="s2">"sample5.pdf"</span><span class="p">,</span>
     <span class="nl">"batch_id"</span><span class="p">:</span> <span class="s2">"96430b40-92d3-4d60-90dd-535a49fbce8d"</span><span class="p">,</span>
-    <span class="nl">"upload_url"</span><span class="p">:</span> <span class="s2">"https://static-storage-v3-continualengine.com/73179df7-c0a2-492a-8dbc-a925c07d9a24_sample5.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Credential=AKIAYTAIYRIXPC6PHFTY%2F20260724%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20260724T041500Z&amp;X-Amz-Expires=480&amp;X-Amz-SignedHeaders=host&amp;X-Amz-Signature=0f7b6a9c12fb838f86077585091991373370d2200abadad2a141bc4dcc3bd321"</span>
+    <span class="nl">"upload_url"</span><span class="p">:</span> <span class="s2">"https://static-storage-v3-continualengine.com/73179df7-c0a2-492a-8dbc-a925c07d9a24_sample5.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Credential=AKIAYTAIYRIXPC6PHFTY%2F20260724%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20260724T041500Z&amp;X-Amz-Expires=480&amp;X-Amz-SignedHeaders=host&amp;X-Amz-Signature=0f7b6a9c12fb838f86077585091991373370d2200abadad2a141bc4dcc3bd321"</span><span class="p">,</span>
+    <span class="nl">"source_file_path"</span><span class="p">:</span> <span class="s2">"files/sources/autotags/73179df7-c0a2-492a-8dbc-a925c07d9a24_20260724041500_sample5.pdf"</span><span class="p">,</span>
+    <span class="nl">"submitted_at"</span><span class="p">:</span> <span class="s2">"2026-05-12T18:17:43Z"</span><span class="p">,</span>
+    <span class="nl">"expires_at"</span><span class="p">:</span> <span class="s2">"2026-05-12T18:25:43Z"</span>
   <span class="p">}</span>
 <span class="p">]</span></code></pre>
 </div><figure class="result-image">
@@ -923,26 +989,47 @@ curl <span class="nt">-s</span> <span class="nt">-X</span> <span class="nt">PUT<
 <tr><td>batch_id</td><td>String &mdash; the <code>batch_id</code> returned from the batch upload call</td></tr>
 </tbody></table>
 <h3>Response of batch status</h3>
-<p>The batch status API returns an array of objects, one per file. If a file's status is <code>completed</code>, its object includes a <code>download_url</code> key with the download URL:</p>
+<p>The batch status API returns an array of objects, one per file. If a file's status is <code>completed</code>, its object includes a <code>download_url</code> key with the download URL, plus a <code>result</code> object with integration details for that file:</p>
 <pre><code>{
   "status": "completed",
   "upload_id": "51debdae-88a8-4138-a954-42c7f1dd7ff2",
+  "file_name": "sample1.pdf",
   "download_url": "https://static-storage-v3-continualengine.com/media/tagged/sample1.pdf?sign=20dppoi2nd29y4-d2bom11lo9aslciem",
-  "batch_id": "96430b40-92d3-4d60-90dd-535a49fbce8d"
+  "batch_id": "96430b40-92d3-4d60-90dd-535a49fbce8d",
+  "submitted_at": "2026-05-12T18:17:43Z",
+  "last_updated_at": "2026-05-12T18:20:18Z",
+  "result": {
+    "expires_at": "2026-05-12T18:25:43Z",
+    "original_page_count": 2,
+    "remediated_page_count": 2,
+    "processing_duration_seconds": 155.22,
+    "report": ""
+  }
 }</code></pre>
-<p>If the file is still <code>in-progress</code>, it won't have a <code>download_url</code> key:</p>
+<p>If the file is still <code>in-progress</code>, it won't have a <code>download_url</code> or <code>result</code> key:</p>
 <pre><code>{
   "status": "in-progress",
   "upload_id": "73179df7-c0a2-492a-8dbc-a925c07d9a24",
-  "batch_id": "96430b40-92d3-4d60-90dd-535a49fbce8d"
+  "file_name": "sample5.pdf",
+  "batch_id": "96430b40-92d3-4d60-90dd-535a49fbce8d",
+  "submitted_at": "2026-05-12T18:17:43Z",
+  "last_updated_at": "2026-05-12T18:18:09Z"
 }</code></pre>
 <p>Each file's <code>upload_id</code> is unique and can also be used to check that single file's status individually, as described in <a href="#auto-tag-file-status-api">3.3 Auto tag file status API</a>.</p>
 <table><thead>
 <tr><th>Key</th><th>Description</th></tr>
 </thead><tbody>
-<tr><td><code>status</code></td><td>Current processing state of this file within the batch: <code>completed</code> or <code>in-progress</code>.</td></tr>
+<tr><td><code>status</code></td><td>Current processing state of this file within the batch: <code>queued</code>, <code>in-progress</code>, <code>completed</code>, or <code>failed</code>.</td></tr>
 <tr><td><code>upload_id</code></td><td>Identifies which file in the batch this entry refers to &mdash; matches the <code>upload_id</code> returned for that file in <a href="#auto-tag-batch-api">3.4 Auto tag batch API</a>.</td></tr>
-<tr><td><code>download_url</code></td><td>Only present when <code>status</code> is <code>completed</code>. Signed download link for this file's tagged output. Expires within 8 minutes &mdash; if it expires, call this same endpoint again with the same <code>batch_id</code> to get a fresh <code>download_url</code>.</td></tr>
+<tr><td><code>file_name</code></td><td>The name of this file as submitted in the batch payload.</td></tr>
+<tr><td><code>submitted_at</code></td><td>When this file was accepted at init, as an ISO-8601 UTC timestamp. Present on every entry regardless of <code>status</code> &mdash; including <code>queued</code>.</td></tr>
+<tr><td><code>last_updated_at</code></td><td>The last time anything in the pipeline touched this file, as an ISO-8601 UTC timestamp. Present on every entry regardless of <code>status</code> &mdash; including <code>queued</code>. For a file that is still <code>queued</code>, this equals <code>submitted_at</code>: nothing has touched it yet.</td></tr>
+<tr><td><code>download_url</code></td><td>Only present when <code>status</code> is <code>completed</code>. Signed download link for this file's tagged output. Its actual expiry is given by <code>result.expires_at</code> below &mdash; if it expires, call this same endpoint again with the same <code>batch_id</code> to get a fresh <code>download_url</code>.</td></tr>
+<tr><td><code>result</code></td><td>Only present when <code>status</code> is <code>completed</code>. Object with integration details for this file &mdash; see the fields below.</td></tr>
+<tr><td><code>result.expires_at</code></td><td>When this file's <code>download_url</code> stops working, as an ISO-8601 UTC timestamp. Matches the TTL the link was actually signed with.</td></tr>
+<tr><td><code>result.original_page_count</code></td><td>Page count of this file as submitted.</td></tr>
+<tr><td><code>result.remediated_page_count</code></td><td>Page count of the tagged output.</td></tr>
+<tr><td><code>result.processing_duration_seconds</code></td><td>Wall-clock time, in seconds, the pipeline spent processing this file. <code>null</code> if not recorded for this file.</td></tr>
 <tr><td><code>batch_id</code></td><td>Identifier shared by every file in the same batch &mdash; the same value you posted to this endpoint.</td></tr>
 </tbody></table>
   </div>
@@ -961,30 +1048,66 @@ curl <span class="nt">-s</span> <span class="nt">-X</span> <span class="nt">PUT<
   <span class="p">{</span>
     <span class="nl">"status"</span><span class="p">:</span> <span class="s2">"completed"</span><span class="p">,</span>
     <span class="nl">"upload_id"</span><span class="p">:</span> <span class="s2">"51debdae-88a8-4138-a954-42c7f1dd7ff2"</span><span class="p">,</span>
+    <span class="nl">"file_name"</span><span class="p">:</span> <span class="s2">"sample1.pdf"</span><span class="p">,</span>
     <span class="nl">"download_url"</span><span class="p">:</span> <span class="s2">"https://static-storage-v3-continualengine.com/media/tagged/sample1.pdf?sign=20dppoi2nd29y4-d2bom11lo9aslciem"</span><span class="p">,</span>
-    <span class="nl">"batch_id"</span><span class="p">:</span> <span class="s2">"96430b40-92d3-4d60-90dd-535a49fbce8d"</span>
+    <span class="nl">"batch_id"</span><span class="p">:</span> <span class="s2">"96430b40-92d3-4d60-90dd-535a49fbce8d"</span><span class="p">,</span>
+    <span class="nl">"submitted_at"</span><span class="p">:</span> <span class="s2">"2026-05-12T18:17:43Z"</span><span class="p">,</span>
+    <span class="nl">"last_updated_at"</span><span class="p">:</span> <span class="s2">"2026-05-12T18:20:18Z"</span><span class="p">,</span>
+    <span class="nl">"result"</span><span class="p">:</span> <span class="p">{</span>
+      <span class="nl">"expires_at"</span><span class="p">:</span> <span class="s2">"2026-05-12T18:25:43Z"</span><span class="p">,</span>
+      <span class="nl">"original_page_count"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span>
+      <span class="nl">"remediated_page_count"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span>
+      <span class="nl">"processing_duration_seconds"</span><span class="p">:</span> <span class="mi">155.22</span><span class="p">,</span>
+      <span class="nl">"report"</span><span class="p">:</span> <span class="s2">""</span>
+    <span class="p">}</span>
   <span class="p">},</span>
   <span class="p">{</span>
     <span class="nl">"status"</span><span class="p">:</span> <span class="s2">"completed"</span><span class="p">,</span>
     <span class="nl">"upload_id"</span><span class="p">:</span> <span class="s2">"95199cf7-94a1-4b8b-b1c3-6aa545cef694"</span><span class="p">,</span>
+    <span class="nl">"file_name"</span><span class="p">:</span> <span class="s2">"sample2.pdf"</span><span class="p">,</span>
     <span class="nl">"download_url"</span><span class="p">:</span> <span class="s2">"https://static-storage-v3-continualengine.com/media/tagged/sample2.pdf?sign=20dppoi2nd29y4-d2bom11lo9aslciem"</span><span class="p">,</span>
-    <span class="nl">"batch_id"</span><span class="p">:</span> <span class="s2">"96430b40-92d3-4d60-90dd-535a49fbce8d"</span>
+    <span class="nl">"batch_id"</span><span class="p">:</span> <span class="s2">"96430b40-92d3-4d60-90dd-535a49fbce8d"</span><span class="p">,</span>
+    <span class="nl">"submitted_at"</span><span class="p">:</span> <span class="s2">"2026-05-12T18:17:43Z"</span><span class="p">,</span>
+    <span class="nl">"last_updated_at"</span><span class="p">:</span> <span class="s2">"2026-05-12T18:20:35Z"</span><span class="p">,</span>
+    <span class="nl">"result"</span><span class="p">:</span> <span class="p">{</span>
+      <span class="nl">"expires_at"</span><span class="p">:</span> <span class="s2">"2026-05-12T18:26:01Z"</span><span class="p">,</span>
+      <span class="nl">"original_page_count"</span><span class="p">:</span> <span class="mi">4</span><span class="p">,</span>
+      <span class="nl">"remediated_page_count"</span><span class="p">:</span> <span class="mi">4</span><span class="p">,</span>
+      <span class="nl">"processing_duration_seconds"</span><span class="p">:</span> <span class="mi">98.41</span><span class="p">,</span>
+      <span class="nl">"report"</span><span class="p">:</span> <span class="s2">""</span>
+    <span class="p">}</span>
   <span class="p">},</span>
   <span class="p">{</span>
     <span class="nl">"status"</span><span class="p">:</span> <span class="s2">"completed"</span><span class="p">,</span>
     <span class="nl">"upload_id"</span><span class="p">:</span> <span class="s2">"8f8b4b28-bd74-4009-97cf-e4ba6d047339"</span><span class="p">,</span>
+    <span class="nl">"file_name"</span><span class="p">:</span> <span class="s2">"sample3.pdf"</span><span class="p">,</span>
     <span class="nl">"download_url"</span><span class="p">:</span> <span class="s2">"https://static-storage-v3-continualengine.com/media/tagged/sample3.pdf?sign=20dppoi2nd29y4-d2bom11lo9aslciem"</span><span class="p">,</span>
-    <span class="nl">"batch_id"</span><span class="p">:</span> <span class="s2">"96430b40-92d3-4d60-90dd-535a49fbce8d"</span>
+    <span class="nl">"batch_id"</span><span class="p">:</span> <span class="s2">"96430b40-92d3-4d60-90dd-535a49fbce8d"</span><span class="p">,</span>
+    <span class="nl">"submitted_at"</span><span class="p">:</span> <span class="s2">"2026-05-12T18:17:43Z"</span><span class="p">,</span>
+    <span class="nl">"last_updated_at"</span><span class="p">:</span> <span class="s2">"2026-05-12T18:20:51Z"</span><span class="p">,</span>
+    <span class="nl">"result"</span><span class="p">:</span> <span class="p">{</span>
+      <span class="nl">"expires_at"</span><span class="p">:</span> <span class="s2">"2026-05-12T18:26:15Z"</span><span class="p">,</span>
+      <span class="nl">"original_page_count"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
+      <span class="nl">"remediated_page_count"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
+      <span class="nl">"processing_duration_seconds"</span><span class="p">:</span> <span class="mi">41.08</span><span class="p">,</span>
+      <span class="nl">"report"</span><span class="p">:</span> <span class="s2">""</span>
+    <span class="p">}</span>
   <span class="p">},</span>
   <span class="p">{</span>
     <span class="nl">"status"</span><span class="p">:</span> <span class="s2">"in-progress"</span><span class="p">,</span>
     <span class="nl">"upload_id"</span><span class="p">:</span> <span class="s2">"657db789-953c-4828-865c-ef0ef43b97a1"</span><span class="p">,</span>
-    <span class="nl">"batch_id"</span><span class="p">:</span> <span class="s2">"96430b40-92d3-4d60-90dd-535a49fbce8d"</span>
+    <span class="nl">"file_name"</span><span class="p">:</span> <span class="s2">"sample4.pdf"</span><span class="p">,</span>
+    <span class="nl">"batch_id"</span><span class="p">:</span> <span class="s2">"96430b40-92d3-4d60-90dd-535a49fbce8d"</span><span class="p">,</span>
+    <span class="nl">"submitted_at"</span><span class="p">:</span> <span class="s2">"2026-05-12T18:17:43Z"</span><span class="p">,</span>
+    <span class="nl">"last_updated_at"</span><span class="p">:</span> <span class="s2">"2026-05-12T18:18:09Z"</span>
   <span class="p">},</span>
   <span class="p">{</span>
     <span class="nl">"status"</span><span class="p">:</span> <span class="s2">"in-progress"</span><span class="p">,</span>
     <span class="nl">"upload_id"</span><span class="p">:</span> <span class="s2">"73179df7-c0a2-492a-8dbc-a925c07d9a24"</span><span class="p">,</span>
-    <span class="nl">"batch_id"</span><span class="p">:</span> <span class="s2">"96430b40-92d3-4d60-90dd-535a49fbce8d"</span>
+    <span class="nl">"file_name"</span><span class="p">:</span> <span class="s2">"sample5.pdf"</span><span class="p">,</span>
+    <span class="nl">"batch_id"</span><span class="p">:</span> <span class="s2">"96430b40-92d3-4d60-90dd-535a49fbce8d"</span><span class="p">,</span>
+    <span class="nl">"submitted_at"</span><span class="p">:</span> <span class="s2">"2026-05-12T18:17:43Z"</span><span class="p">,</span>
+    <span class="nl">"last_updated_at"</span><span class="p">:</span> <span class="s2">"2026-05-12T18:18:09Z"</span>
   <span class="p">}</span>
 <span class="p">]</span></code></pre>
 </div><figure class="result-image">
