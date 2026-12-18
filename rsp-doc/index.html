@@ -263,7 +263,7 @@ nav#toc li.has-active > ul.toc-list-h2 { display: block; }
       <li><strong>Submit the order:</strong> <code>POST /file-upload/unified-upload/</code><br>
         Confirms the upload and submits the order to the CE team for remediation.</li>
       <li><strong>Poll for status:</strong> <code>GET /remediation/sales/all_files_user_v1/</code><br>
-        Returns the list of orders with their current <code>job_status</code> and the <code>original_file_link</code> for downloading the source file.</li>
+        Pass the <code>order_id</code> as <code>search</code> to get that order's current <code>job_status</code>, plus the <code>original_file_link</code> and, once remediated, the <code>remediated_file_link</code> for each file.</li>
     </ol>
     <aside>Uploading the file to S3 in step 2 does not submit the order. Until step 3 is called, the CE team will not receive it.</aside>
     <p>To send <strong>several files in one order</strong>, repeat steps 1 and 2 once per file, then call step 3 once for all of them (maximum 20 files per order). See <a href="#bulk-upload">3.5 Bulk upload</a>.</p>
@@ -537,32 +537,48 @@ response = requests.<span class="hl-f">post</span>(url, headers=headers, json=pa
 <section class="doc-section" id="order-status">
   <div class="text-col">
     <h2>3.4 Order status API</h2>
-    <h3>3.4.1 List orders and their status</h3>
-    <blockquote><p>GET your orders, newest first, with each order's job status and original file link.</p></blockquote>
-    <p><strong>Endpoint:</strong> <code>GET /remediation/sales/all_files_user_v1/?offset=0&amp;limit=20</code></p>
+    <h3>3.4.1 Fetch the status of an order</h3>
+    <blockquote><p>GET the order by its <code>order_id</code> to see its job status and the original and remediated file links.</p></blockquote>
+    <p><strong>Endpoint:</strong> <code>GET /remediation/sales/all_files_user_v1/?offset=0&amp;limit=20&amp;search=&lt;order_id&gt;</code></p>
     <p><strong>Base URL:</strong> <code>https://clsprweb.continualengine.com</code></p>
     <h3>Query parameters</h3>
     <table><thead>
       <tr><th>Key</th><th>Value type</th><th>Description</th></tr>
     </thead><tbody>
-      <tr><td><code>offset</code></td><td>integer</td><td>Number of orders to skip. Start at <code>0</code>.</td></tr>
-      <tr><td><code>limit</code></td><td>integer</td><td>Number of orders to return per page, e.g. <code>20</code>.</td></tr>
+      <tr><td><code>search</code></td><td>string</td><td>The <code>order_id</code> returned in <a href="#initiate-upload">3.1</a>. Returns only that order. Leave it out to list all your orders.</td></tr>
+      <tr><td><code>offset</code></td><td>integer</td><td>Number of orders to skip. Use <code>0</code>.</td></tr>
+      <tr><td><code>limit</code></td><td>integer</td><td>Maximum number of orders to return, e.g. <code>20</code>.</td></tr>
     </tbody></table>
     <h3>Response</h3>
-    <p>The response holds a <code>results</code> array with one object per order. Each object has many keys; only the two below are needed for the remediation service flow. Use the <code>order_id</code> from <a href="#initiate-upload">3.1</a> to find your order in the list.</p>
+    <p>The response holds a <code>results</code> array with one object per order. Each object has many keys; only the ones below are needed. Where the file keys appear depends on how many files the order has:</p>
+    <ul>
+      <li><strong>Single-file order:</strong> the file keys are on the order object itself, and <code>files_list</code> is empty (<code>[]</code>).</li>
+      <li><strong>Multi-file (bulk) order:</strong> the file keys are inside <code>files_list</code>, one object per file.</li>
+    </ul>
+    <h3>Order-level keys</h3>
     <table><thead>
       <tr><th>Key</th><th>Description</th></tr>
     </thead><tbody>
-      <tr><td><code>job_status</code></td><td>Current state of the order. See <a href="#job-status-values">4. Job status values</a> for every value and what it means.</td></tr>
-      <tr><td><code>original_file_link</code></td><td>Signed S3 link to download the original file you uploaded. The link expires at the Unix time in its <code>Expires</code> parameter; call this endpoint again to get a fresh one.</td></tr>
+      <tr><td><code>order_id</code></td><td>ID of the order, the same value returned in <a href="#initiate-upload">3.1</a>.</td></tr>
+      <tr><td><code>job_status</code></td><td>Current state of the whole order. See <a href="#job-status-values">4. Job status values</a>.</td></tr>
+      <tr><td><code>files_list</code></td><td>Empty for a single-file order. For a bulk order, an array with one object per file holding the file-level keys below.</td></tr>
     </tbody></table>
-    <aside><strong>Bulk orders:</strong> for an order with several files (see <a href="#bulk-upload">3.5</a>), <code>job_status</code> stays on the order, but each file's <code>original_file_link</code> is inside the order's <code>files_list</code> array, one entry per file.</aside>
+    <h3>File-level keys</h3>
+    <table><thead>
+      <tr><th>Key</th><th>Description</th></tr>
+    </thead><tbody>
+      <tr><td><code>file_id</code></td><td>ID of the file. Same as the <code>doc_file_id</code> returned in <a href="#initiate-upload">3.1</a>.</td></tr>
+      <tr><td><code>is_remediated</code></td><td><code>true</code> once this file has been remediated, otherwise <code>false</code>.</td></tr>
+      <tr><td><code>original_file_link</code></td><td>Pre-signed S3 link to download the file you uploaded. It expires at the Unix time in its <code>Expires</code> parameter; call this endpoint again for a fresh link.</td></tr>
+      <tr><td><code>remediated_file_link</code></td><td>Pre-signed S3 link to download the remediated file. It is <code>"NA"</code> until this file's <code>is_remediated</code> is <code>true</code>. Like the original link, it expires; call this endpoint again for a fresh link.</td></tr>
+    </tbody></table>
+    <aside>In a bulk order, files are remediated one by one, so each file has its own <code>is_remediated</code> and <code>remediated_file_link</code>. Some files can be ready while the order is still <code>work-in-progress</code>. The order's <code>job_status</code> changes to <code>completed</code> only when <strong>all</strong> files in the order are remediated.</aside>
   </div>
   <div class="code-col"><div class="section-heading">3.4 Order status API</div>
     <h3 class="col-label">Request</h3>
     <div class="code-block lang-shell active">
       <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-<pre><code>curl <span class="hl-k">--location</span> <span class="hl-s">'https://clsprweb.continualengine.com/remediation/sales/all_files_user_v1/?offset=0&amp;limit=20'</span> \
+<pre><code>curl <span class="hl-k">--location</span> <span class="hl-s">'https://clsprweb.continualengine.com/remediation/sales/all_files_user_v1/?offset=0&amp;limit=20&amp;search=1425'</span> \
 <span class="hl-k">--header</span> <span class="hl-s">'Authorization: Token &lt;your-token&gt;'</span> \
 <span class="hl-k">--header</span> <span class="hl-s">'Referer: https://elpaso.prep.continualengine.com/'</span> \
 <span class="hl-k">--header</span> <span class="hl-s">'Accept: application/json, text/plain, */*'</span></code></pre>
@@ -579,41 +595,58 @@ headers = {
     <span class="hl-s">"Accept"</span>: <span class="hl-s">"application/json, text/plain, */*"</span>,
 }
 
-response = requests.<span class="hl-f">get</span>(url, headers=headers,
-                        params={<span class="hl-s">"offset"</span>: <span class="hl-n">0</span>, <span class="hl-s">"limit"</span>: <span class="hl-n">20</span>})
+params = {<span class="hl-s">"offset"</span>: <span class="hl-n">0</span>, <span class="hl-s">"limit"</span>: <span class="hl-n">20</span>, <span class="hl-s">"search"</span>: <span class="hl-s">"1425"</span>}
+order = requests.<span class="hl-f">get</span>(url, headers=headers, params=params).<span class="hl-f">json</span>()[<span class="hl-s">"results"</span>][<span class="hl-n">0</span>]
 
-<span class="hl-k">for</span> order <span class="hl-k">in</span> response.<span class="hl-f">json</span>()[<span class="hl-s">"results"</span>]:
-    <span class="hl-k">if</span> order[<span class="hl-s">"order_id"</span>] == init[<span class="hl-s">"order_id"</span>]:
-        <span class="hl-f">print</span>(order[<span class="hl-s">"job_status"</span>])
-        <span class="hl-f">print</span>(order[<span class="hl-s">"original_file_link"</span>])</code></pre>
+<span class="hl-f">print</span>(order[<span class="hl-s">"order_id"</span>], order[<span class="hl-s">"job_status"</span>])
+
+<span class="hl-c"># single-file order: keys on the order; bulk order: keys in files_list</span>
+files = order[<span class="hl-s">"files_list"</span>] <span class="hl-k">or</span> [order]
+<span class="hl-k">for</span> f <span class="hl-k">in</span> files:
+    <span class="hl-f">print</span>(f[<span class="hl-s">"file_id"</span>], f[<span class="hl-s">"original_file_link"</span>])
+    <span class="hl-k">if</span> f[<span class="hl-s">"is_remediated"</span>]:
+        <span class="hl-f">print</span>(<span class="hl-s">"remediated:"</span>, f[<span class="hl-s">"remediated_file_link"</span>])</code></pre>
     </div>
     <h3 class="col-label">Response</h3>
     <div class="code-block always">
       <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-<pre><code><span class="hl-c">// 200 - only the keys needed for the remediation service are shown</span>
+<pre><code><span class="hl-c">// single-file order - 200 (only the needed keys are shown)</span>
 {
   <span class="hl-k">"results"</span>: [
     {
       <span class="hl-k">"order_id"</span>: <span class="hl-n">1425</span>,
       <span class="hl-k">"job_status"</span>: <span class="hl-s">"Under Review"</span>,
-      <span class="hl-k">"original_file_link"</span>: <span class="hl-s">"https://col1prp1.s3.amazonaws.com/media/files/remediation/inputs/20261218031036192414_Paper_with_Corrections.pdf?AWSAccessKeyId=...&amp;Signature=...&amp;x-amz-security-token=...&amp;Expires=1797567186"</span>
-    },
-    {
-      <span class="hl-k">"order_id"</span>: <span class="hl-n">751</span>,
-      <span class="hl-k">"job_status"</span>: <span class="hl-s">"completed"</span>,
-      <span class="hl-k">"original_file_link"</span>: <span class="hl-s">"https://col1prp1.s3.amazonaws.com/media/files/remediation/inputs/20260625115236361808_CH_38075.pdf?AWSAccessKeyId=...&amp;Signature=...&amp;Expires=1797567187"</span>
-    },
-    <span class="hl-c">........</span>
+      <span class="hl-k">"files_list"</span>: [],
+      <span class="hl-k">"file_id"</span>: <span class="hl-n">4121</span>,
+      <span class="hl-k">"is_remediated"</span>: <span class="hl-n">false</span>,
+      <span class="hl-k">"original_file_link"</span>: <span class="hl-s">"https://col1prp1.s3.amazonaws.com/media/files/remediation/inputs/20261218031036192414_Paper_with_Corrections.pdf?AWSAccessKeyId=...&amp;Signature=...&amp;Expires=1797567186"</span>,
+      <span class="hl-k">"remediated_file_link"</span>: <span class="hl-s">"NA"</span>
+    }
   ]
 }
 
-<span class="hl-c">// bulk order - links are per file, inside files_list</span>
+<span class="hl-c">// multi-file (bulk) order, partly remediated - 200</span>
+<span class="hl-c">// job_status becomes "completed" only when every file is remediated</span>
 {
-  <span class="hl-k">"order_id"</span>: <span class="hl-n">1426</span>,
-  <span class="hl-k">"job_status"</span>: <span class="hl-s">"Under Review"</span>,
-  <span class="hl-k">"files_list"</span>: [
-    { <span class="hl-k">"original_file_link"</span>: <span class="hl-s">"https://col1prp1.s3.amazonaws.com/.../Looking_Paper_2(2).pdf?..."</span> },
-    { <span class="hl-k">"original_file_link"</span>: <span class="hl-s">"https://col1prp1.s3.amazonaws.com/.../Art_History_Terms.pdf?..."</span> }
+  <span class="hl-k">"results"</span>: [
+    {
+      <span class="hl-k">"order_id"</span>: <span class="hl-n">762</span>,
+      <span class="hl-k">"job_status"</span>: <span class="hl-s">"work-in-progress"</span>,
+      <span class="hl-k">"files_list"</span>: [
+        {
+          <span class="hl-k">"file_id"</span>: <span class="hl-n">2154</span>,
+          <span class="hl-k">"is_remediated"</span>: <span class="hl-n">true</span>,
+          <span class="hl-k">"original_file_link"</span>: <span class="hl-s">"https://col1prp1.s3.amazonaws.com/media/files/remediation/inputs/20260630024101054602_Bereavement-Newsletter-2025-01.pdf?AWSAccessKeyId=...&amp;Expires=1797567186"</span>,
+          <span class="hl-k">"remediated_file_link"</span>: <span class="hl-s">"https://col1prp1.s3.amazonaws.com/media/files/remediation/outputs/..._Bereavement-Newsletter-2025-01.pdf?AWSAccessKeyId=...&amp;Expires=1797567186"</span>
+        },
+        {
+          <span class="hl-k">"file_id"</span>: <span class="hl-n">2155</span>,
+          <span class="hl-k">"is_remediated"</span>: <span class="hl-n">false</span>,
+          <span class="hl-k">"original_file_link"</span>: <span class="hl-s">"https://col1prp1.s3.amazonaws.com/media/files/remediation/inputs/20260630024104477446_Bereavement-Newsletter-2025-02.pdf?AWSAccessKeyId=...&amp;Expires=1797567187"</span>,
+          <span class="hl-k">"remediated_file_link"</span>: <span class="hl-s">"NA"</span>
+        }
+      ]
+    }
   ]
 }</code></pre>
     </div>
@@ -628,7 +661,7 @@ response = requests.<span class="hl-f">get</span>(url, headers=headers,
     <blockquote><p>Call the Initiate upload API once per file. The first call creates the order; every later call adds a file to it.</p></blockquote>
     <p><strong>Endpoint:</strong> <code>POST /api/upload/</code></p>
     <p><strong>Base URL:</strong> <code>https://ingprfl.continualengine.com</code></p>
-    <aside class="warning"><strong>Limit:</strong> a bulk order can hold a maximum of <strong>20 files</strong>. To send more, split them into separate orders of up to 20 files each.</aside>
+    <aside class="warning"><strong>Limit:</strong> a bulk order can hold a maximum of <strong>20 files</strong>.</aside>
     <p>This is the same endpoint as <a href="#initiate-upload">3.1</a>. To upload 10 files in one order, call it 10 times:</p>
     <ul>
       <li><strong>First call:</strong> send the payload without <code>order_id</code>. The response gives you a new <code>order_id</code>.</li>
@@ -785,7 +818,7 @@ curl <span class="hl-k">-s</span> <span class="hl-k">-X</span> PUT <span class="
     </thead><tbody>
       <tr><td>Success</td><td><code>{"message": "Thank you!, File Received by CE Team."}</code></td><td>200</td></tr>
     </tbody></table>
-    <p>Track the order with <a href="#order-status">3.4 Order status API</a>; each file's link is inside <code>files_list</code>.</p>
+    <p>Track the order with <a href="#order-status">3.4 Order status API</a>; each file's keys are inside <code>files_list</code>.</p>
   </div>
   <div class="code-col"><div class="section-heading">3.5.3 Submit order (bulk)</div>
     <h3 class="col-label">Request</h3>
@@ -849,7 +882,7 @@ response = requests.<span class="hl-f">post</span>(url, headers=headers, json=pa
       <tr><td><span class="pill blue">quote-requested</span></td><td>A quote has been requested for the order and is being prepared.</td></tr>
       <tr><td><span class="pill purple">sent-for-approval</span></td><td>The order has been sent to your organisation admin and is waiting for their approval.</td></tr>
       <tr><td><span class="pill amber">work-in-progress</span></td><td>The quote is approved and the file is being remediated.</td></tr>
-      <tr><td><span class="pill green">completed</span></td><td>Remediation is finished.</td></tr>
+      <tr><td><span class="pill green">completed</span></td><td>Every file in the order has been remediated (<code>is_remediated</code> is <code>true</code> for all files), and each file's <code>remediated_file_link</code> is available.</td></tr>
       <tr><td><span class="pill red">failed</span></td><td>The order could not be processed. Contact <a href="#support">support</a> with the <code>order_id</code>.</td></tr>
     </tbody></table>
   </div>
