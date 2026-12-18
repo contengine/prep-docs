@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PREP RSP Upload API Documentation</title>
+<link rel="icon" type="image/svg+xml" href="./Images/prep-icon.svg">
+<link rel="shortcut icon" type="image/svg+xml" href="./Images/prep-icon.svg">
+<meta name="description" content="Documentation for the PREP RSP (Remediation Service) Upload API">
+<style>
+/* ---------- Reset & base ---------- */
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  color: #2b2b2b;
+  background: #fff;
+  font-size: 15px;
+  line-height: 1.6;
+}
+a { color: #147ffc; text-decoration: none; }
+a:hover { text-decoration: underline; }
+code, pre, kbd { font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; }
+
+/* ---------- Layout shell ---------- */
+.sidebar {
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  width: 260px;
+  background: #1c1d21;
+  color: #b7b9c2;
+  overflow-y: auto;
+  padding-bottom: 40px;
+  z-index: 30;
+  border-right: 1px solid #000;
+}
+.sidebar::-webkit-scrollbar { width: 8px; }
+.sidebar::-webkit-scrollbar-thumb { background: #3a3b41; border-radius: 4px; }
+
+.brand { padding: 22px 20px 16px; border-bottom: 1px solid #2c2d33; }
+.brand .brand-name { font-weight: 700; color: #fff; font-size: 15px; letter-spacing: 0.02em; }
+.brand .brand-sub { color: #7d7f89; font-size: 12px; margin-top: 2px; }
+
+.search-wrap { padding: 14px 16px; border-bottom: 1px solid #2c2d33; }
+.search-wrap input {
+  width: 100%;
+  background: #26272d;
+  border: 1px solid #34353c;
+  color: #e6e6e6;
+  border-radius: 5px;
+  padding: 7px 10px;
+  font-size: 13px;
+}
+.search-wrap input:focus { outline: none; border-color: #147ffc; }
+.search-wrap input::placeholder { color: #75757f; }
+
+nav#toc { padding: 8px 0 20px; }
+nav#toc ul { list-style: none; margin: 0; padding: 0; }
+nav#toc .toc-h1 > a {
+  display: block; color: #d8d9de; font-weight: 600; font-size: 13px; padding: 9px 20px;
+}
+nav#toc .toc-h2 a {
+  display: block; color: #9799a3; font-weight: 400; font-size: 12.5px;
+  padding: 7px 20px 7px 32px; word-break: break-word;
+}
+nav#toc a:hover { background: #26272d; color: #fff; text-decoration: none; }
+nav#toc a.active { background: #147ffc; color: #fff !important; }
+nav#toc ul.toc-list-h2 { display: none; }
+nav#toc li.open > ul.toc-list-h2,
+nav#toc li.has-active > ul.toc-list-h2 { display: block; }
+
+/* language tab switcher, fixed top-right */
+.lang-toggle {
+  position: fixed; top: 0; right: 0; z-index: 40;
+  background: #101114; display: flex;
+  border-bottom-left-radius: 8px;
+  box-shadow: -2px 2px 10px rgba(0,0,0,0.25);
+}
+.lang-toggle button {
+  appearance: none; border: none; background: transparent;
+  color: #797a83; font-size: 13px; font-weight: 700;
+  padding: 12px 20px; cursor: pointer;
+  border-bottom: 2px solid transparent;
+}
+.lang-toggle button.active { color: #fff; border-bottom-color: #147ffc; }
+
+/* main content grid */
+.main { margin-left: 260px; padding-top: 46px; }
+
+.doc-section {
+  display: flex; align-items: stretch;
+  border-bottom: 1px solid #ececec;
+  scroll-margin-top: 56px;
+}
+.doc-section:last-child { border-bottom: none; }
+
+.text-col { width: 55%; padding: 34px 44px; min-width: 0; }
+.code-col { width: 45%; background: #1c1d21; padding: 34px 34px; min-width: 0; }
+
+.text-col h1 { font-size: 26px; font-weight: 800; margin: 0 0 16px; color: #101114; }
+.text-col h2 { font-size: 19px; font-weight: 700; margin: 0 0 14px; color: #101114; }
+.text-col h3 {
+  font-size: 14px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.04em; color: #6c6e79; margin: 26px 0 10px;
+}
+.text-col p { margin: 0 0 14px; color: #3c3d44; }
+.text-col ul, .text-col ol { margin: 0 0 14px; padding-left: 22px; color: #3c3d44; }
+.text-col li { margin-bottom: 6px; }
+.text-col code {
+  background: #f1f2f5; color: #c0341d;
+  padding: 2px 5px; border-radius: 3px; font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.text-col pre { white-space: pre-wrap; word-break: break-word; margin: 0 0 14px; }
+.text-col pre.plain {
+  background: #f6f7f9; border-radius: 4px; padding: 10px 12px;
+  font-size: 12.5px; color: #3c3d44;
+}
+.text-col pre.plain code { background: none; padding: 0; color: inherit; }
+
+.text-col table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 13.5px; }
+.text-col table th {
+  text-align: left; background: #f6f7f9; color: #101114; font-weight: 700;
+  padding: 9px 12px; border-bottom: 2px solid #e2e3e8;
+}
+.text-col table td {
+  padding: 9px 12px; border-bottom: 1px solid #ececee;
+  vertical-align: top; color: #3c3d44;
+}
+.text-col table code { white-space: normal; word-break: normal; overflow-wrap: anywhere; }
+.text-col table pre {
+  margin: 0; padding: 10px 12px; background: #f6f7f9; border-radius: 4px;
+  font-size: 12px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; color: #3c3d44;
+}
+.text-col table pre code { background: none; padding: 0; color: inherit; }
+
+.text-col aside {
+  background: #eef6ff; border-left: 4px solid #147ffc;
+  padding: 12px 16px; border-radius: 4px;
+  font-size: 13.5px; color: #1c3f66; margin: 0 0 16px;
+}
+.text-col aside.warning { background: #fff3ea; border-left-color: #e8792e; color: #6b3d13; }
+.text-col blockquote { margin: 0 0 12px; padding: 0; font-size: 13px; color: #8b8d97; font-style: italic; }
+.text-col blockquote p { margin: 0 0 6px; color: #8b8d97; }
+
+/* status pills */
+.pill {
+  display: inline-block; font-size: 12px; font-weight: 700;
+  padding: 2px 9px; border-radius: 999px; white-space: nowrap;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+}
+.pill.grey   { background: #eef0f3; color: #4a4c55; }
+.pill.blue   { background: #e3efff; color: #0f5bbf; }
+.pill.amber  { background: #fff1db; color: #8a5300; }
+.pill.purple { background: #efe7fd; color: #6a3fc1; }
+.pill.green  { background: #e2f6ea; color: #0a7a3d; }
+.pill.red    { background: #fde7e6; color: #b3261e; }
+
+/* code column blocks */
+.code-col, .code-col p, .code-col span:not([class]) { color: #d7d8dd; }
+.code-col h3.col-label {
+  color: #9799a3; font-size: 12.5px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.04em; margin: 22px 0 10px;
+}
+.code-col .section-heading {
+  color: #ffffff; font-size: 17px; font-weight: 800;
+  margin: 0 0 18px; padding-bottom: 12px; border-bottom: 1px solid #2c2d33;
+}
+.code-block {
+  display: none; position: relative;
+  background: #16171a; border-radius: 6px;
+  margin: 0 0 20px; overflow: auto;
+}
+.code-block.active { display: block; }
+.code-block.always { display: block; }
+.code-block pre {
+  margin: 0; padding: 16px 18px; font-size: 12.5px;
+  overflow-x: auto; white-space: pre; color: #e6e6e6;
+}
+.code-block .copy-btn {
+  position: absolute; top: 8px; right: 8px;
+  background: #24252b; border: 1px solid #34353c; color: #9799a3;
+  font-size: 11px; padding: 4px 9px; border-radius: 4px; cursor: pointer;
+}
+.code-block .copy-btn:hover { color: #fff; border-color: #147ffc; }
+.code-block .copy-btn.copied { color: #4ade80; border-color: #4ade80; }
+
+/* lightweight syntax colours (monokai-ish, as in the Auto Tag docs) */
+.hl-c  { color: #75715e; }   /* comment */
+.hl-k  { color: #f92672; }   /* keyword / flag / json key */
+.hl-s  { color: #e6db74; }   /* string */
+.hl-n  { color: #ae81ff; }   /* number / bool */
+.hl-f  { color: #a6e22e; }   /* function */
+
+/* nav-button for mobile */
+#nav-button {
+  display: none; position: fixed; top: 10px; left: 10px; z-index: 50;
+  background: #147ffc; color: #fff; padding: 8px 12px;
+  border-radius: 5px; font-size: 12px; font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  .doc-section { flex-direction: column; }
+  .text-col, .code-col { width: 100%; }
+  .sidebar { transform: translateX(-100%); transition: transform .2s ease; }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-left: 0; }
+  #nav-button { display: block; }
+  .lang-toggle { border-bottom-left-radius: 0; }
+}
+</style>
+</head>
+<body>
+
+<a href="#" id="nav-button" onclick="toggleNav(); return false;">NAV</a>
+
+<div class="lang-toggle">
+  <button class="active" data-lang="shell" onclick="setLang('shell')">cURL</button>
+  <button data-lang="python" onclick="setLang('python')">python</button>
+</div>
+
+<div class="sidebar">
+  <div class="brand">
+    <div class="brand-name">PREP &middot; RSP Upload API</div>
+    <div class="brand-sub">Remediation Service &middot; API Reference</div>
+  </div>
+  <div class="search-wrap">
+    <input type="text" placeholder="Search" oninput="filterNav(this.value)">
+  </div>
+  <nav id="toc">
+    <ul id="toc-list">
+      <li class="toc-h1"><a href="#introduction-and-overview" class="toc-link" data-target="introduction-and-overview">1. Uploading a file for remediation</a></li>
+      <li class="toc-h1"><a href="#authentication" class="toc-link" data-target="authentication">2. Authentication &amp; headers</a></li>
+      <li class="toc-h1"><a href="#api-specs" class="toc-link" data-target="api-specs">3. API Specs</a>
+        <ul class="toc-list-h2">
+          <li class="toc-h2"><a href="#initiate-upload" class="toc-link" data-target="initiate-upload">3.1 Initiate upload API</a></li>
+          <li class="toc-h2"><a href="#upload-file" class="toc-link" data-target="upload-file">3.2 Upload file</a></li>
+          <li class="toc-h2"><a href="#submit-order" class="toc-link" data-target="submit-order">3.3 Submit order (unified upload) API</a></li>
+          <li class="toc-h2"><a href="#order-status" class="toc-link" data-target="order-status">3.4 Order status API</a></li>
+          <li class="toc-h2"><a href="#bulk-upload" class="toc-link" data-target="bulk-upload">3.5 Bulk upload (multiple files, one order)</a></li>
+          <li class="toc-h2"><a href="#bulk-upload-files" class="toc-link" data-target="bulk-upload-files">3.5.2 Upload files (bulk)</a></li>
+          <li class="toc-h2"><a href="#bulk-submit" class="toc-link" data-target="bulk-submit">3.5.3 Submit order (bulk)</a></li>
+        </ul>
+      </li>
+      <li class="toc-h1"><a href="#job-status-values" class="toc-link" data-target="job-status-values">4. Job status values</a></li>
+      <li class="toc-h1"><a href="#support" class="toc-link" data-target="support">5. Support</a></li>
+    </ul>
+  </nav>
+</div>
+
+<main class="main">
+
+<!-- ===================== 1. Overview ===================== -->
+<section class="doc-section" id="introduction-and-overview">
+  <div class="text-col">
+    <h1>1. Uploading a file for remediation</h1>
+    <p>Sending a file to the CE team for remediation (RSP) takes four API calls:</p>
+    <ol>
+      <li><strong>Start the upload:</strong> <code>POST /api/upload/</code><br>
+        Creates the order and returns a signed S3 URL for the file, plus the <code>order_id</code>, <code>rsp_file_path</code> and <code>doc_file_id</code> you need later.</li>
+      <li><strong>Upload the file:</strong> <code>PUT https://col1prp1.s3.amazonaws.com/&hellip;/signed_url</code><br>
+        Send the PDF straight to the signed <code>url</code> returned in step 1.</li>
+      <li><strong>Submit the order:</strong> <code>POST /file-upload/unified-upload/</code><br>
+        Tells PREP the file is uploaded and passes the order to the CE team.</li>
+      <li><strong>Check the status:</strong> <code>GET /remediation/sales/all_files_user_v1/</code><br>
+        Lists your orders with their <code>job_status</code> and the <code>original_file_link</code> download link.</li>
+    </ol>
+    <aside>Uploading the file to S3 in step 2 does not submit the order. Until step 3 is called, the CE team will not receive it.</aside>
+    <p>To send <strong>several files in one order</strong>, repeat steps 1 and 2 once per file, then call step 3 once for all of them. See <a href="#bulk-upload">3.5 Bulk upload</a>.</p>
+  </div>
+  <div class="code-col"></div>
+</section>
+
+<!-- ===================== 2. Authentication ===================== -->
+<section class="doc-section" id="authentication">
+  <div class="text-col">
+    <h1>2. Authentication &amp; headers</h1>
+    <p>Every PREP API request (steps 1, 3 and 4) is authenticated with a user token sent in the <code>Authorization</code> header:</p>
+    <pre class="plain"><code>--header 'Authorization: Token &lt;your-token&gt;'</code></pre>
+    <p>Your token will be shared with you by email. Keep it secret: anyone with the token can upload files and read orders for your account.</p>
+    <h3>Common headers</h3>
+    <table><thead>
+      <tr><th>Header</th><th>Value</th><th>Used on</th></tr>
+    </thead><tbody>
+      <tr><td><code>Authorization</code></td><td><code>Token &lt;your-token&gt;</code></td><td>Steps 1, 3, 4</td></tr>
+      <tr><td><code>Referer</code></td><td>Your PREP portal URL, e.g. <code>https://elpaso.prep.continualengine.com/</code></td><td>Steps 1, 3, 4</td></tr>
+      <tr><td><code>Accept</code></td><td><code>application/json, text/plain, */*</code></td><td>Steps 1, 3, 4</td></tr>
+      <tr><td><code>Content-Type</code></td><td><code>application/json</code></td><td>Step 3 only (step 1 is sent as <code>multipart/form-data</code>)</td></tr>
+    </tbody></table>
+    <aside class="warning">Do not send the <code>Authorization</code> header on the S3 <code>PUT</code> in step 2. That request goes to Amazon S3, not to PREP.</aside>
+  </div>
+  <div class="code-col"></div>
+</section>
+
+<!-- ===================== 3. API Specs ===================== -->
+<section class="doc-section" id="api-specs">
+  <div class="text-col">
+    <h1>3. API Specs</h1>
+    <p>The RSP flow uses <strong>two different base URLs</strong>. Each endpoint below names the one it belongs to.</p>
+    <table><thead>
+      <tr><th>Base URL</th><th>Used for</th></tr>
+    </thead><tbody>
+      <tr><td><code>https://ingprfl.continualengine.com</code></td><td>3.1 Initiate upload</td></tr>
+      <tr><td><code>https://clsprweb.continualengine.com</code></td><td>3.3 Submit order, 3.4 Order status</td></tr>
+    </tbody></table>
+    <p>Every endpoint below is relative to its base URL. For example, <code>/api/upload/</code> is called as <code>https://ingprfl.continualengine.com/api/upload/</code>.</p>
+    <p>Step 3.2 does not use either base URL. It goes to the signed S3 URL returned by 3.1.</p>
+  </div>
+  <div class="code-col"></div>
+</section>
+
+<!-- ===================== 3.1 Initiate upload ===================== -->
+<section class="doc-section" id="initiate-upload">
+  <div class="text-col">
+    <h2>3.1 Initiate upload API</h2>
+    <h3>3.1.1 Create an RSP order and get an upload URL</h3>
+    <blockquote><p>POST the file details to create the order and receive a signed S3 upload URL.</p></blockquote>
+    <p><strong>Endpoint:</strong> <code>POST /api/upload/</code></p>
+    <p><strong>Base URL:</strong> <code>https://ingprfl.continualengine.com</code></p>
+    <h3>Payload (multipart/form-data)</h3>
+    <table><thead>
+      <tr><th>Key</th><th>Value type</th><th>Description</th></tr>
+    </thead><tbody>
+      <tr><td><code>upload_type</code></td><td>string</td><td>Always <code>"ui"</code>.</td></tr>
+      <tr><td><code>file_name</code></td><td>string</td><td>Name of the file being uploaded, e.g. <code>"Paper_with_Corrections.pdf"</code>.</td></tr>
+      <tr><td><code>via_rsp</code></td><td>string</td><td>Always <code>"true"</code>. Marks the upload as a remediation (RSP) order.</td></tr>
+      <tr><td><code>instructions</code></td><td>string</td><td>Free-text notes for the CE team. Can be empty.</td></tr>
+      <tr><td><code>order_id</code> <em>(optional)</em></td><td>string</td><td>Bulk upload only. Leave it out to create a new order; send it to add this file to an existing order. See <a href="#bulk-upload">3.5 Bulk upload</a>.</td></tr>
+    </tbody></table>
+    <h3>Response</h3>
+    <table><thead>
+      <tr><th>Key</th><th>Description</th></tr>
+    </thead><tbody>
+      <tr><td><code>url</code></td><td>Signed S3 URL to <code>PUT</code> the file to (see <a href="#upload-file">3.2 Upload file</a>). It is valid for the number of seconds in its <code>X-Amz-Expires</code> parameter (currently <code>3600</code>, i.e. 1 hour).</td></tr>
+      <tr><td><code>order_id</code></td><td>ID of the new order. Pass it to <a href="#submit-order">3.3</a>, and use it to find the order in <a href="#order-status">3.4</a>.</td></tr>
+      <tr><td><code>pdf_via_s3</code></td><td><code>true</code> when the file is to be uploaded directly to S3 using <code>url</code>.</td></tr>
+      <tr><td><code>rsp_file_path</code></td><td>S3 key the file is stored under. Pass it in <code>s3_files_list</code> in <a href="#submit-order">3.3</a>.</td></tr>
+      <tr><td><code>doc_file_id</code></td><td>ID of the file record. Pass it in <code>doc_file_ids</code> in <a href="#submit-order">3.3</a>.</td></tr>
+    </tbody></table>
+    <table><thead>
+      <tr><th>Status</th><th>Response JSON</th><th>Status code</th></tr>
+    </thead><tbody>
+      <tr><td>Success</td><td><pre><code>{
+  "url": "https://col1prp1.s3.amazonaws.com/media/files/remediation/inputs/20261218031036192414_Paper_with_Corrections.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Credential=...&amp;X-Amz-Date=20261218T031036Z&amp;X-Amz-Expires=3600&amp;X-Amz-SignedHeaders=host&amp;X-Amz-Security-Token=...&amp;X-Amz-Signature=...",
+  "order_id": 1425,
+  "pdf_via_s3": true,
+  "rsp_file_path": "media/files/remediation/inputs/20261218031036192414_Paper_with_Corrections.pdf",
+  "doc_file_id": 4121
+}</code></pre></td><td>200</td></tr>
+    </tbody></table>
+    <p>If the <code>url</code> expires before you upload, call this endpoint again to create a new order and URL.</p>
+  </div>
+  <div class="code-col"><div class="section-heading">3.1 Initiate upload API</div>
+    <h3 class="col-label">Request</h3>
+    <div class="code-block lang-shell active">
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><code>curl <span class="hl-k">--location</span> <span class="hl-s">'https://ingprfl.continualengine.com/api/upload/'</span> \
+<span class="hl-k">--header</span> <span class="hl-s">'Authorization: Token &lt;your-token&gt;'</span> \
+<span class="hl-k">--header</span> <span class="hl-s">'Referer: https://elpaso.prep.continualengine.com/'</span> \
+<span class="hl-k">--header</span> <span class="hl-s">'Accept: application/json, text/plain, */*'</span> \
+<span class="hl-k">--form</span> <span class="hl-s">'upload_type="ui"'</span> \
+<span class="hl-k">--form</span> <span class="hl-s">'file_name="Paper_with_Corrections.pdf"'</span> \
+<span class="hl-k">--form</span> <span class="hl-s">'via_rsp="true"'</span> \
+<span class="hl-k">--form</span> <span class="hl-s">'instructions="test"'</span></code></pre>
+    </div>
+    <div class="code-block lang-python">
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><code><span class="hl-k">import</span> requests
+
+url = <span class="hl-s">"https://ingprfl.continualengine.com/api/upload/"</span>
+
+headers = {
+    <span class="hl-s">"Authorization"</span>: <span class="hl-s">"Token &lt;your-token&gt;"</span>,
+    <span class="hl-s">"Referer"</span>: <span class="hl-s">"https://elpaso.prep.continualengine.com/"</span>,
+    <span class="hl-s">"Accept"</span>: <span class="hl-s">"application/json, text/plain, */*"</span>,
+}
+
+<span class="hl-c"># (None, value) makes requests send multipart/form-data fields</span>
+form = {
+    <span class="hl-s">"upload_type"</span>: (<span class="hl-n">None</span>, <span class="hl-s">"ui"</span>),
+    <span class="hl-s">"file_name"</span>: (<span class="hl-n">None</span>, <span class="hl-s">"Paper_with_Corrections.pdf"</span>),
+    <span class="hl-s">"via_rsp"</span>: (<span class="hl-n">None</span>, <span class="hl-s">"true"</span>),
+    <span class="hl-s">"instructions"</span>: (<span class="hl-n">None</span>, <span class="hl-s">"test"</span>),
+}
+
+response = requests.<span class="hl-f">post</span>(url, headers=headers, files=form)
+init = response.<span class="hl-f">json</span>()
+<span class="hl-f">print</span>(init)</code></pre>
+    </div>
+    <h3 class="col-label">Response</h3>
+    <div class="code-block always">
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><code><span class="hl-c">// 200</span>
+{
+  <span class="hl-k">"url"</span>: <span class="hl-s">"https://col1prp1.s3.amazonaws.com/media/files/remediation/inputs/20261218031036192414_Paper_with_Corrections.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Credential=...&amp;X-Amz-Date=20261218T031036Z&amp;X-Amz-Expires=3600&amp;X-Amz-SignedHeaders=host&amp;X-Amz-Security-Token=...&amp;X-Amz-Signature=..."</span>,
+  <span class="hl-k">"order_id"</span>: <span class="hl-n">1425</span>,
+  <span class="hl-k">"pdf_via_s3"</span>: <span class="hl-n">true</span>,
+  <span class="hl-k">"rsp_file_path"</span>: <span class="hl-s">"media/files/remediation/inputs/20261218031036192414_Paper_with_Corrections.pdf"</span>,
+  <span class="hl-k">"doc_file_id"</span>: <span class="hl-n">4121</span>
+}</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 3.2 Upload file ===================== -->
+<section class="doc-section" id="upload-file">
+  <div class="text-col">
+    <h2>3.2 Upload file</h2>
+    <h3>3.2.1 Upload file to S3</h3>
+    <blockquote><p>PUT the file directly to the signed S3 URL returned in step 3.1.</p></blockquote>
+    <p><strong>Endpoint:</strong> <code>PUT &lt;url&gt;</code>. Use the full signed <code>url</code> from the <a href="#initiate-upload">3.1 Initiate upload API</a> response exactly as returned, not a fixed path.</p>
+    <aside class="warning">This request goes straight to <code>col1prp1.s3.amazonaws.com</code>, not to PREP. Do not add the <code>Authorization</code> header or change the URL, or S3 will reject the signature.</aside>
+    <h3>Response</h3>
+    <p>This is a direct pre-signed upload to S3, not a PREP API call. On success it returns an empty body with an <code>ETag</code> header, not JSON.</p>
+    <table><thead>
+      <tr><th>Result</th><th>Meaning</th><th>Status code</th></tr>
+    </thead><tbody>
+      <tr><td>Success</td><td>Empty body. The file was received. Go on to <a href="#submit-order">3.3 Submit order</a>.</td><td>200</td></tr>
+      <tr><td>Expired URL</td><td>The <code>X-Amz-Expires</code> window has passed. Start again with <a href="#initiate-upload">3.1 Initiate upload API</a>.</td><td>403</td></tr>
+      <tr><td>Signature mismatch</td><td>The URL was modified, or extra signed headers were sent.</td><td>403</td></tr>
+    </tbody></table>
+  </div>
+  <div class="code-col"><div class="section-heading">3.2 Upload file</div>
+    <h3 class="col-label">Request</h3>
+    <div class="code-block lang-shell active">
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><code><span class="hl-c"># use the "url" value from step 3.1, in double quotes</span>
+curl <span class="hl-k">-s</span> <span class="hl-k">-X</span> PUT <span class="hl-s">"&lt;url from step 3.1&gt;"</span> \
+<span class="hl-k">--upload-file</span> path-to-file/Paper_with_Corrections.pdf</code></pre>
+    </div>
+    <div class="code-block lang-python">
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><code><span class="hl-k">import</span> requests
+
+upload_url = init[<span class="hl-s">"url"</span>]   <span class="hl-c"># from step 3.1</span>
+
+<span class="hl-k">with</span> <span class="hl-f">open</span>(<span class="hl-s">"path-to-file/Paper_with_Corrections.pdf"</span>, <span class="hl-s">"rb"</span>) <span class="hl-k">as</span> f:
+    put = requests.<span class="hl-f">put</span>(upload_url, data=f)
+
+<span class="hl-f">print</span>(put.status_code)   <span class="hl-c"># 200 on success</span></code></pre>
+    </div>
+    <h3 class="col-label">Response</h3>
+    <div class="code-block always">
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><code><span class="hl-c">// 200 - empty body</span>
+HTTP/1.1 200 OK
+ETag: "&lt;etag&gt;"</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 3.3 Submit order ===================== -->
+<section class="doc-section" id="submit-order">
+  <div class="text-col">
+    <h2>3.3 Submit order (unified upload) API</h2>
+    <h3>3.3.1 Confirm the upload and send the order to the CE team</h3>
+    <blockquote><p>POST the details from step 3.1 once the file is on S3.</p></blockquote>
+    <p><strong>Endpoint:</strong> <code>POST /file-upload/unified-upload/</code></p>
+    <p><strong>Base URL:</strong> <code>https://clsprweb.continualengine.com</code></p>
+    <h3>Payload (application/json)</h3>
+    <table><thead>
+      <tr><th>Key</th><th>Value type</th><th>Where it comes from</th></tr>
+    </thead><tbody>
+      <tr><td><code>s3_files_list</code></td><td>array of strings</td><td><code>[rsp_file_path]</code> from 3.1</td></tr>
+      <tr><td><code>original_file_names</code></td><td>array of strings</td><td>The <code>file_name</code> you sent in 3.1</td></tr>
+      <tr><td><code>doc_file_ids</code></td><td>array of integers</td><td><code>[doc_file_id]</code> from 3.1</td></tr>
+      <tr><td><code>via_rsp</code></td><td>boolean</td><td>Always <code>true</code></td></tr>
+      <tr><td><code>order_id</code></td><td>integer</td><td><code>order_id</code> from 3.1</td></tr>
+      <tr><td><code>upload_type</code></td><td>string</td><td>Always <code>"single"</code></td></tr>
+      <tr><td><code>instructions</code></td><td>string</td><td>The same <code>instructions</code> you sent in 3.1</td></tr>
+    </tbody></table>
+    <aside>The three arrays must line up: item 1 of <code>s3_files_list</code>, <code>original_file_names</code> and <code>doc_file_ids</code> all describe the same file.</aside>
+    <h3>Response</h3>
+    <table><thead>
+      <tr><th>Status</th><th>Response JSON</th><th>Status code</th></tr>
+    </thead><tbody>
+      <tr><td>Success</td><td><code>{"message": "Thank you!, File Received by CE Team."}</code></td><td>200</td></tr>
+    </tbody></table>
+    <p>Once you get this message, the order is with the CE team. Track it with <a href="#order-status">3.4 Order status API</a>.</p>
+  </div>
+  <div class="code-col"><div class="section-heading">3.3 Submit order API</div>
+    <h3 class="col-label">Request</h3>
+    <div class="code-block lang-shell active">
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><code>curl <span class="hl-k">--location</span> <span class="hl-s">'https://clsprweb.continualengine.com/file-upload/unified-upload/'</span> \
+<span class="hl-k">--header</span> <span class="hl-s">'Authorization: Token &lt;your-token&gt;'</span> \
+<span class="hl-k">--header</span> <span class="hl-s">'Referer: https://elpaso.prep.continualengine.com/'</span> \
+<span class="hl-k">--header</span> <span class="hl-s">'Accept: application/json, text/plain, */*'</span> \
+<span class="hl-k">--header</span> <span class="hl-s">'Content-Type: application/json'</span> \
+<span class="hl-k">--data</span> <span class="hl-s">'{
+  "s3_files_list": ["media/files/remediation/inputs/20261218031036192414_Paper_with_Corrections.pdf"],
+  "original_file_names": ["Paper_with_Corrections.pdf"],
+  "doc_file_ids": [4121],
+  "via_rsp": true,
+  "order_id": 1425,
+  "upload_type": "single",
+  "instructions": "test"
+}'</span></code></pre>
+    </div>
+    <div class="code-block lang-python">
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><code><span class="hl-k">import</span> requests
+
+url = <span class="hl-s">"https://clsprweb.continualengine.com/file-upload/unified-upload/"</span>
+
+headers = {
+    <span class="hl-s">"Authorization"</span>: <span class="hl-s">"Token &lt;your-token&gt;"</span>,
+    <span class="hl-s">"Referer"</span>: <span class="hl-s">"https://elpaso.prep.continualengine.com/"</span>,
+    <span class="hl-s">"Accept"</span>: <span class="hl-s">"application/json, text/plain, */*"</span>,
+}
+
+payload = {
+    <span class="hl-s">"s3_files_list"</span>: [init[<span class="hl-s">"rsp_file_path"</span>]],
+    <span class="hl-s">"original_file_names"</span>: [<span class="hl-s">"Paper_with_Corrections.pdf"</span>],
+    <span class="hl-s">"doc_file_ids"</span>: [init[<span class="hl-s">"doc_file_id"</span>]],
+    <span class="hl-s">"via_rsp"</span>: <span class="hl-n">True</span>,
+    <span class="hl-s">"order_id"</span>: init[<span class="hl-s">"order_id"</span>],
+    <span class="hl-s">"upload_type"</span>: <span class="hl-s">"single"</span>,
+    <span class="hl-s">"instructions"</span>: <span class="hl-s">"test"</span>,
+}
+
+response = requests.<span class="hl-f">post</span>(url, headers=headers, json=payload)
+<span class="hl-f">print</span>(response.<span class="hl-f">json</span>())</code></pre>
+    </div>
+    <h3 class="col-label">Response</h3>
+    <div class="code-block always">
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><code><span class="hl-c">// 200</span>
+{
+  <span class="hl-k">"message"</span>: <span class="hl-s">"Thank you!, File Received by CE Team."</span>
+}</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 3.4 Order status ===================== -->
+<section class="doc-section" id="order-status">
+  <div class="text-col">
+    <h2>3.4 Order status API</h2>
+    <h3>3.4.1 List orders and their status</h3>
+    <blockquote><p>GET your orders, newest first, with each order's job status and original file link.</p></blockquote>
+    <p><strong>Endpoint:</strong> <code>GET /remediation/sales/all_files_user_v1/?offset=0&amp;limit=20</code></p>
+    <p><strong>Base URL:</strong> <code>https://clsprweb.continualengine.com</code></p>
+    <h3>Query parameters</h3>
+    <table><thead>
+      <tr><th>Key</th><th>Value type</th><th>Description</th></tr>
+    </thead><tbody>
+      <tr><td><code>offset</code></td><td>integer</td><td>Number of orders to skip. Start at <code>0</code>.</td></tr>
+      <tr><td><code>limit</code></td><td>integer</td><td>Number of orders to return per page, e.g. <code>20</code>.</td></tr>
+    </tbody></table>
+    <h3>Response</h3>
+    <p>The response holds a <code>results</code> array with one object per order. Each object has many keys; only the two below are needed for the RSP flow. Use the <code>order_id</code> from <a href="#initiate-upload">3.1</a> to find your order in the list.</p>
+    <table><thead>
+      <tr><th>Key</th><th>Description</th></tr>
+    </thead><tbody>
+      <tr><td><code>job_status</code></td><td>Current state of the order. See <a href="#job-status-values">4. Job status values</a> for every value and what it means.</td></tr>
+      <tr><td><code>original_file_link</code></td><td>Signed S3 link to download the original file you uploaded. The link expires at the Unix time in its <code>Expires</code> parameter; call this endpoint again to get a fresh one.</td></tr>
+    </tbody></table>
+    <aside><strong>Bulk orders:</strong> for an order with several files (see <a href="#bulk-upload">3.5</a>), <code>job_status</code> stays on the order, but each file's <code>original_file_link</code> is inside the order's <code>files_list</code> array, one entry per file.</aside>
+  </div>
+  <div class="code-col"><div class="section-heading">3.4 Order status API</div>
+    <h3 class="col-label">Request</h3>
+    <div class="code-block lang-shell active">
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><code>curl <span class="hl-k">--location</span> <span class="hl-s">'https://clsprweb.continualengine.com/remediation/sales/all_files_user_v1/?offset=0&amp;limit=20'</span> \
+<span class="hl-k">--header</span> <span class="hl-s">'Authorization: Token &lt;your-token&gt;'</span> \
+<span class="hl-k">--header</span> <span class="hl-s">'Referer: https://elpaso.prep.continualengine.com/'</span> \
+<span class="hl-k">--header</span> <span class="hl-s">'Accept: application/json, text/plain, */*'</span></code></pre>
+    </div>
+    <div class="code-block lang-python">
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><code><span class="hl-k">import</span> requests
+
+url = <span class="hl-s">"https://clsprweb.continualengine.com/remediation/sales/all_files_user_v1/"</span>
+
+headers = {
+    <span class="hl-s">"Authorization"</span>: <span class="hl-s">"Token &lt;your-token&gt;"</span>,
+    <span class="hl-s">"Referer"</span>: <span class="hl-s">"https://elpaso.prep.continualengine.com/"</span>,
+    <span class="hl-s">"Accept"</span>: <span class="hl-s">"application/json, text/plain, */*"</span>,
+}
+
+response = requests.<span class="hl-f">get</span>(url, headers=headers,
+                        params={<span class="hl-s">"offset"</span>: <span class="hl-n">0</span>, <span class="hl-s">"limit"</span>: <span class="hl-n">20</span>})
+
+<span class="hl-k">for</span> order <span class="hl-k">in</span> response.<span class="hl-f">json</span>()[<span class="hl-s">"results"</span>]:
+    <span class="hl-k">if</span> order[<span class="hl-s">"order_id"</span>] == init[<span class="hl-s">"order_id"</span>]:
+        <span class="hl-f">print</span>(order[<span class="hl-s">"job_status"</span>])
+        <span class="hl-f">print</span>(order[<span class="hl-s">"original_file_link"</span>])</code></pre>
+    </div>
+    <h3 class="col-label">Response</h3>
+    <div class="code-block always">
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><code><span class="hl-c">// 200 - only the keys needed for RSP are shown</span>
+{
+  <span class="hl-k">"results"</span>: [
+    {
+      <span class="hl-k">"order_id"</span>: <span class="hl-n">1425</span>,
+      <span class="hl-k">"job_status"</span>: <span class="hl-s">"Under Review"</span>,
+      <span class="hl-k">"original_file_link"</span>: <span class="hl-s">"https://col1prp1.s3.amazonaws.com/media/files/remediation/inputs/20261218031036192414_Paper_with_Corrections.pdf?AWSAccessKeyId=...&amp;Signature=...&amp;x-amz-security-token=...&amp;Expires=1797567186"</span>
+    },
+    {
+      <span class="hl-k">"order_id"</span>: <span class="hl-n">751</span>,
+      <span class="hl-k">"job_status"</span>: <span class="hl-s">"completed"</span>,
+      <span class="hl-k">"original_file_link"</span>: <span class="hl-s">"https://col1prp1.s3.amazonaws.com/media/files/remediation/inputs/20260625115236361808_CH_38075.pdf?AWSAccessKeyId=...&amp;Signature=...&amp;Expires=1797567187"</span>
+    },
+    <span class="hl-c">........</span>
+  ]
+}
+
+<span class="hl-c">// bulk order - links are per file, inside files_list</span>
+{
+  <span class="hl-k">"order_id"</span>: <span class="hl-n">1426</span>,
+  <span class="hl-k">"job_status"</span>: <span class="hl-s">"Under Review"</span>,
+  <span class="hl-k">"files_list"</span>: [
+    { <span class="hl-k">"original_file_link"</span>: <span class="hl-s">"https://col1prp1.s3.amazonaws.com/.../Looking_Paper_2(2).pdf?..."</span> },
+    { <span class="hl-k">"original_file_link"</span>: <span class="hl-s">"https://col1prp1.s3.amazonaws.com/.../Art_History_Terms.pdf?..."</span> }
+  ]
+}</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 3.5 Bulk upload ===================== -->
+<section class="doc-section" id="bulk-upload">
+  <div class="text-col">
+    <h2>3.5 Bulk upload (multiple files, one order)</h2>
+    <h3>3.5.1 Initiate upload for each file</h3>
+    <blockquote><p>Call the Initiate upload API once per file. The first call creates the order; every later call adds a file to it.</p></blockquote>
+    <p><strong>Endpoint:</strong> <code>POST /api/upload/</code></p>
+    <p><strong>Base URL:</strong> <code>https://ingprfl.continualengine.com</code></p>
+    <p>This is the same endpoint as <a href="#initiate-upload">3.1</a>. To upload 10 files in one order, call it 10 times:</p>
+    <ul>
+      <li><strong>First call:</strong> send the payload without <code>order_id</code>. The response gives you a new <code>order_id</code>.</li>
+      <li><strong>Every later call:</strong> send the same payload plus <code>order_id</code> from the first call, so the file is added to that order.</li>
+    </ul>
+    <h3>Payload (multipart/form-data)</h3>
+    <table><thead>
+      <tr><th>Key</th><th>Value type</th><th>Description</th></tr>
+    </thead><tbody>
+      <tr><td><code>upload_type</code></td><td>string</td><td>Always <code>"ui"</code>.</td></tr>
+      <tr><td><code>file_name</code></td><td>string</td><td>Name of this file, e.g. <code>"Art_History_Terms.pdf"</code>.</td></tr>
+      <tr><td><code>via_rsp</code></td><td>string</td><td>Always <code>"true"</code>.</td></tr>
+      <tr><td><code>instructions</code></td><td>string</td><td>Free-text notes for the CE team. Can be empty.</td></tr>
+      <tr><td><code>order_id</code></td><td>string</td><td><strong>Leave out on the first call.</strong> On every later call, send the <code>order_id</code> returned by the first call.</td></tr>
+    </tbody></table>
+    <h3>Response</h3>
+    <p>Each call returns the same keys as <a href="#initiate-upload">3.1</a>. Keep the <code>url</code>, <code>rsp_file_path</code> and <code>doc_file_id</code> from every call: each file has its own.</p>
+    <aside>The <code>order_id</code> is the same in every response. Later calls return it as a string (<code>"1426"</code>) instead of a number (<code>1426</code>); both refer to the same order.</aside>
+  </div>
+  <div class="code-col"><div class="section-heading">3.5.1 Initiate upload (bulk)</div>
+    <h3 class="col-label">Request</h3>
+    <div class="code-block lang-shell active">
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><code><span class="hl-c"># 1st file - no order_id, creates the order</span>
+curl <span class="hl-k">--location</span> <span class="hl-s">'https://ingprfl.continualengine.com/api/upload/'</span> \
+<span class="hl-k">--header</span> <span class="hl-s">'Authorization: Token &lt;your-token&gt;'</span> \
+<span class="hl-k">--header</span> <span class="hl-s">'Referer: https://elpaso.prep.continualengine.com/'</span> \
+<span class="hl-k">--header</span> <span class="hl-s">'Accept: application/json, text/plain, */*'</span> \
+<span class="hl-k">--form</span> <span class="hl-s">'upload_type="ui"'</span> \
+<span class="hl-k">--form</span> <span class="hl-s">'file_name="Looking_Paper_2 (2).pdf"'</span> \
+<span class="hl-k">--form</span> <span class="hl-s">'via_rsp="true"'</span> \
+<span class="hl-k">--form</span> <span class="hl-s">'instructions="test"'</span>
+
+<span class="hl-c"># 2nd file onwards - add order_id from the 1st response</span>
+curl <span class="hl-k">--location</span> <span class="hl-s">'https://ingprfl.continualengine.com/api/upload/'</span> \
+<span class="hl-k">--header</span> <span class="hl-s">'Authorization: Token &lt;your-token&gt;'</span> \
+<span class="hl-k">--header</span> <span class="hl-s">'Referer: https://elpaso.prep.continualengine.com/'</span> \
+<span class="hl-k">--header</span> <span class="hl-s">'Accept: application/json, text/plain, */*'</span> \
+<span class="hl-k">--form</span> <span class="hl-s">'upload_type="ui"'</span> \
+<span class="hl-k">--form</span> <span class="hl-s">'file_name="Art_History_Terms.pdf"'</span> \
+<span class="hl-k">--form</span> <span class="hl-s">'via_rsp="true"'</span> \
+<span class="hl-k">--form</span> <span class="hl-s">'instructions="test"'</span> \
+<span class="hl-k">--form</span> <span class="hl-s">'order_id="1426"'</span></code></pre>
+    </div>
+    <div class="code-block lang-python">
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><code><span class="hl-k">import</span> os
+<span class="hl-k">import</span> requests
+
+url = <span class="hl-s">"https://ingprfl.continualengine.com/api/upload/"</span>
+headers = {
+    <span class="hl-s">"Authorization"</span>: <span class="hl-s">"Token &lt;your-token&gt;"</span>,
+    <span class="hl-s">"Referer"</span>: <span class="hl-s">"https://elpaso.prep.continualengine.com/"</span>,
+    <span class="hl-s">"Accept"</span>: <span class="hl-s">"application/json, text/plain, */*"</span>,
+}
+
+paths = [<span class="hl-s">"path-to-file/Looking_Paper_2 (2).pdf"</span>,
+         <span class="hl-s">"path-to-file/Art_History_Terms.pdf"</span>]
+
+order_id = <span class="hl-n">None</span>
+inits = []                      <span class="hl-c"># one response per file</span>
+
+<span class="hl-k">for</span> path <span class="hl-k">in</span> paths:
+    form = {
+        <span class="hl-s">"upload_type"</span>: (<span class="hl-n">None</span>, <span class="hl-s">"ui"</span>),
+        <span class="hl-s">"file_name"</span>: (<span class="hl-n">None</span>, os.path.<span class="hl-f">basename</span>(path)),
+        <span class="hl-s">"via_rsp"</span>: (<span class="hl-n">None</span>, <span class="hl-s">"true"</span>),
+        <span class="hl-s">"instructions"</span>: (<span class="hl-n">None</span>, <span class="hl-s">"test"</span>),
+    }
+    <span class="hl-k">if</span> order_id <span class="hl-k">is not</span> <span class="hl-n">None</span>:          <span class="hl-c"># 2nd file onwards</span>
+        form[<span class="hl-s">"order_id"</span>] = (<span class="hl-n">None</span>, <span class="hl-f">str</span>(order_id))
+
+    init = requests.<span class="hl-f">post</span>(url, headers=headers, files=form).<span class="hl-f">json</span>()
+    order_id = init[<span class="hl-s">"order_id"</span>]
+    inits.<span class="hl-f">append</span>(init)</code></pre>
+    </div>
+    <h3 class="col-label">Response</h3>
+    <div class="code-block always">
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><code><span class="hl-c">// 1st call - 200</span>
+{
+  <span class="hl-k">"url"</span>: <span class="hl-s">"https://col1prp1.s3.amazonaws.com/media/files/remediation/inputs/20261218031629352122_Looking_Paper_2%282%29.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;...&amp;X-Amz-Expires=3600&amp;...&amp;X-Amz-Signature=..."</span>,
+  <span class="hl-k">"order_id"</span>: <span class="hl-n">1426</span>,
+  <span class="hl-k">"pdf_via_s3"</span>: <span class="hl-n">true</span>,
+  <span class="hl-k">"rsp_file_path"</span>: <span class="hl-s">"media/files/remediation/inputs/20261218031629352122_Looking_Paper_2(2).pdf"</span>,
+  <span class="hl-k">"doc_file_id"</span>: <span class="hl-n">4122</span>
+}
+
+<span class="hl-c">// 2nd call (with order_id) - 200</span>
+{
+  <span class="hl-k">"url"</span>: <span class="hl-s">"https://col1prp1.s3.amazonaws.com/media/files/remediation/inputs/20261218031632977287_Art_History_Terms.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;...&amp;X-Amz-Expires=3600&amp;...&amp;X-Amz-Signature=..."</span>,
+  <span class="hl-k">"order_id"</span>: <span class="hl-s">"1426"</span>,
+  <span class="hl-k">"pdf_via_s3"</span>: <span class="hl-n">true</span>,
+  <span class="hl-k">"rsp_file_path"</span>: <span class="hl-s">"media/files/remediation/inputs/20261218031632977287_Art_History_Terms.pdf"</span>,
+  <span class="hl-k">"doc_file_id"</span>: <span class="hl-n">4123</span>
+}</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="doc-section" id="bulk-upload-files">
+  <div class="text-col">
+    <h3>3.5.2 Upload files to S3 (bulk)</h3>
+    <blockquote><p>PUT each file to its own signed URL, the same way as <a href="#upload-file">3.2 Upload file</a>, once per file.</p></blockquote>
+    <p><strong>Endpoint:</strong> <code>PUT &lt;url&gt;</code>. A different signed URL per file, taken from that file's own 3.5.1 response.</p>
+    <aside class="warning">Every file has its own <code>url</code> and must be uploaded separately. Uploading one file does not upload the others.</aside>
+    <h3>Response</h3>
+    <p>Same as <a href="#upload-file">3.2 Upload file</a>: each successful upload returns an empty body with an <code>ETag</code> header (200). Once every file is uploaded, go on to <a href="#bulk-submit">3.5.3</a>.</p>
+  </div>
+  <div class="code-col"><div class="section-heading">3.5.2 Upload files (bulk)</div>
+    <h3 class="col-label">Request</h3>
+    <div class="code-block lang-shell active">
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><code><span class="hl-c"># repeat once per file, using that file's own url</span>
+curl <span class="hl-k">-s</span> <span class="hl-k">-X</span> PUT <span class="hl-s">"&lt;url for Looking_Paper_2 (2).pdf&gt;"</span> \
+<span class="hl-k">--upload-file</span> <span class="hl-s">"path-to-file/Looking_Paper_2 (2).pdf"</span>
+
+curl <span class="hl-k">-s</span> <span class="hl-k">-X</span> PUT <span class="hl-s">"&lt;url for Art_History_Terms.pdf&gt;"</span> \
+<span class="hl-k">--upload-file</span> path-to-file/Art_History_Terms.pdf</code></pre>
+    </div>
+    <div class="code-block lang-python">
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><code><span class="hl-k">for</span> path, init <span class="hl-k">in</span> <span class="hl-f">zip</span>(paths, inits):
+    <span class="hl-k">with</span> <span class="hl-f">open</span>(path, <span class="hl-s">"rb"</span>) <span class="hl-k">as</span> f:
+        put = requests.<span class="hl-f">put</span>(init[<span class="hl-s">"url"</span>], data=f)
+    put.<span class="hl-f">raise_for_status</span>()      <span class="hl-c"># 200 on success</span></code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="doc-section" id="bulk-submit">
+  <div class="text-col">
+    <h3>3.5.3 Submit order (bulk)</h3>
+    <blockquote><p>Call the unified upload API <strong>once</strong>, listing every file in the order.</p></blockquote>
+    <p><strong>Endpoint:</strong> <code>POST /file-upload/unified-upload/</code></p>
+    <p><strong>Base URL:</strong> <code>https://clsprweb.continualengine.com</code></p>
+    <p>Same endpoint as <a href="#submit-order">3.3</a>, with two differences: the three arrays hold one item per file, and <code>upload_type</code> is <code>"multi"</code>.</p>
+    <h3>Payload (application/json)</h3>
+    <table><thead>
+      <tr><th>Key</th><th>Value type</th><th>Where it comes from</th></tr>
+    </thead><tbody>
+      <tr><td><code>s3_files_list</code></td><td>array of strings</td><td>The <code>rsp_file_path</code> from every 3.5.1 response</td></tr>
+      <tr><td><code>original_file_names</code></td><td>array of strings</td><td>The <code>file_name</code> you sent in every 3.5.1 call, unchanged (e.g. <code>"Looking_Paper_2 (2).pdf"</code>, even though its <code>rsp_file_path</code> has no spaces)</td></tr>
+      <tr><td><code>doc_file_ids</code></td><td>array of integers</td><td>The <code>doc_file_id</code> from every 3.5.1 response</td></tr>
+      <tr><td><code>via_rsp</code></td><td>boolean</td><td>Always <code>true</code></td></tr>
+      <tr><td><code>order_id</code></td><td>string</td><td>The shared <code>order_id</code></td></tr>
+      <tr><td><code>upload_type</code></td><td>string</td><td>Always <code>"multi"</code> for bulk</td></tr>
+      <tr><td><code>instructions</code></td><td>string</td><td>The same <code>instructions</code> you sent in 3.5.1</td></tr>
+    </tbody></table>
+    <aside>Keep the three arrays in the same order: item <em>n</em> of <code>s3_files_list</code>, <code>original_file_names</code> and <code>doc_file_ids</code> must all describe the same file.</aside>
+    <h3>Response</h3>
+    <table><thead>
+      <tr><th>Status</th><th>Response JSON</th><th>Status code</th></tr>
+    </thead><tbody>
+      <tr><td>Success</td><td><code>{"message": "Thank you!, File Received by CE Team."}</code></td><td>200</td></tr>
+    </tbody></table>
+    <p>Track the order with <a href="#order-status">3.4 Order status API</a>; each file's link is inside <code>files_list</code>.</p>
+  </div>
+  <div class="code-col"><div class="section-heading">3.5.3 Submit order (bulk)</div>
+    <h3 class="col-label">Request</h3>
+    <div class="code-block lang-shell active">
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><code>curl <span class="hl-k">--location</span> <span class="hl-s">'https://clsprweb.continualengine.com/file-upload/unified-upload/'</span> \
+<span class="hl-k">--header</span> <span class="hl-s">'Authorization: Token &lt;your-token&gt;'</span> \
+<span class="hl-k">--header</span> <span class="hl-s">'Referer: https://elpaso.prep.continualengine.com/'</span> \
+<span class="hl-k">--header</span> <span class="hl-s">'Accept: application/json, text/plain, */*'</span> \
+<span class="hl-k">--header</span> <span class="hl-s">'Content-Type: application/json'</span> \
+<span class="hl-k">--data</span> <span class="hl-s">'{
+  "s3_files_list": [
+    "media/files/remediation/inputs/20261218031629352122_Looking_Paper_2(2).pdf",
+    "media/files/remediation/inputs/20261218031632977287_Art_History_Terms.pdf"
+  ],
+  "original_file_names": ["Looking_Paper_2 (2).pdf", "Art_History_Terms.pdf"],
+  "doc_file_ids": [4122, 4123],
+  "via_rsp": true,
+  "order_id": "1426",
+  "upload_type": "multi",
+  "instructions": "test"
+}'</span></code></pre>
+    </div>
+    <div class="code-block lang-python">
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><code>url = <span class="hl-s">"https://clsprweb.continualengine.com/file-upload/unified-upload/"</span>
+
+payload = {
+    <span class="hl-s">"s3_files_list"</span>: [i[<span class="hl-s">"rsp_file_path"</span>] <span class="hl-k">for</span> i <span class="hl-k">in</span> inits],
+    <span class="hl-s">"original_file_names"</span>: [os.path.<span class="hl-f">basename</span>(p) <span class="hl-k">for</span> p <span class="hl-k">in</span> paths],
+    <span class="hl-s">"doc_file_ids"</span>: [i[<span class="hl-s">"doc_file_id"</span>] <span class="hl-k">for</span> i <span class="hl-k">in</span> inits],
+    <span class="hl-s">"via_rsp"</span>: <span class="hl-n">True</span>,
+    <span class="hl-s">"order_id"</span>: <span class="hl-f">str</span>(order_id),
+    <span class="hl-s">"upload_type"</span>: <span class="hl-s">"multi"</span>,
+    <span class="hl-s">"instructions"</span>: <span class="hl-s">"test"</span>,
+}
+
+response = requests.<span class="hl-f">post</span>(url, headers=headers, json=payload)
+<span class="hl-f">print</span>(response.<span class="hl-f">json</span>())</code></pre>
+    </div>
+    <h3 class="col-label">Response</h3>
+    <div class="code-block always">
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><code><span class="hl-c">// 200</span>
+{
+  <span class="hl-k">"message"</span>: <span class="hl-s">"Thank you!, File Received by CE Team."</span>
+}</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 4. Job status values ===================== -->
+<section class="doc-section" id="job-status-values">
+  <div class="text-col">
+    <h1>4. Job status values</h1>
+    <p>The <code>job_status</code> key in <a href="#order-status">3.4 Order status API</a> takes one of the values below. Compare values exactly as written, including case: <code>Under Review</code> is capitalised and uses a space, while the others are lowercase with hyphens.</p>
+    <table><thead>
+      <tr><th>job_status</th><th>Meaning</th></tr>
+    </thead><tbody>
+      <tr><td><span class="pill grey">Under Review</span></td><td>The order has been received and the CE team is reviewing it.</td></tr>
+      <tr><td><span class="pill blue">quote-requested</span></td><td>A quote has been requested for the order and is being prepared.</td></tr>
+      <tr><td><span class="pill purple">sent-for-approval</span></td><td>The order has been sent to your organisation admin and is waiting for their approval.</td></tr>
+      <tr><td><span class="pill amber">work-in-progress</span></td><td>The quote is approved and the file is being remediated.</td></tr>
+      <tr><td><span class="pill green">completed</span></td><td>Remediation is finished.</td></tr>
+      <tr><td><span class="pill red">failed</span></td><td>The order could not be processed. Contact <a href="#support">support</a> with the <code>order_id</code>.</td></tr>
+    </tbody></table>
+  </div>
+  <div class="code-col"></div>
+</section>
+
+<!-- ===================== 5. Support ===================== -->
+<section class="doc-section" id="support">
+  <div class="text-col">
+    <h1>5. Support</h1>
+    <p>You can reach out to the contacts below if you have questions.</p>
+    <ul>
+      <li><a href="mailto:shubham.doval@continualengine.com">shubham.doval@continualengine.com</a></li>
+      <li><a href="mailto:support@continualengine.com">support@continualengine.com</a></li>
+    </ul>
+  </div>
+  <div class="code-col"></div>
+</section>
+
+</main>
+
+<script>
+function copyCode(btn) {
+  const pre = btn.parentElement.querySelector('pre');
+  navigator.clipboard.writeText(pre.innerText).then(() => {
+    const old = btn.textContent;
+    btn.textContent = 'Copied';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = old; btn.classList.remove('copied'); }, 1400);
+  });
+}
+
+function setLang(lang) {
+  document.querySelectorAll('.lang-toggle button').forEach(b => {
+    b.classList.toggle('active', b.dataset.lang === lang);
+  });
+  document.querySelectorAll('.code-block').forEach(el => {
+    if (el.classList.contains('always')) return;
+    el.classList.toggle('active', el.classList.contains('lang-' + lang));
+  });
+}
+
+function toggleNav() {
+  document.querySelector('.sidebar').classList.toggle('open');
+}
+
+function filterNav(q) {
+  q = q.trim().toLowerCase();
+  document.querySelectorAll('#toc-list > li').forEach(li => {
+    li.style.display = (!q || li.textContent.toLowerCase().includes(q)) ? '' : 'none';
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const links = Array.from(document.querySelectorAll('.toc-link'));
+  const targets = links.map(l => document.getElementById(l.dataset.target)).filter(Boolean);
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      const link = links.find(l => l.dataset.target === entry.target.id);
+      if (!link || !entry.isIntersecting) return;
+      links.forEach(l => l.classList.remove('active'));
+      link.classList.add('active');
+      document.querySelectorAll('nav#toc li.toc-h1').forEach(li => li.classList.remove('has-active'));
+      const ownLi = link.closest('li.toc-h1');
+      if (ownLi) ownLi.classList.add('has-active');
+    });
+  }, { rootMargin: '-10% 0px -70% 0px', threshold: 0 });
+  targets.forEach(t => io.observe(t));
+});
+</script>
+</body>
+</html>
