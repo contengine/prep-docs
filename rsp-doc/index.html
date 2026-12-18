@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PREP Remediation Service Upload API Documentation</title>
 <link rel="icon" type="image/svg+xml" href="../Images/prep-icon.svg">
-<link rel="shortcut icon" type="image/svg+xml" href="./Images/prep-icon.svg">
+<link rel="shortcut icon" type="image/svg+xml" href="../Images/prep-icon.svg">
 <meta name="description" content="Documentation for the PREP Remediation Service Upload API">
 <style>
 /* ---------- Reset & base ---------- */
@@ -283,7 +283,7 @@ nav#toc li.has-active > ul.toc-list-h2 { display: block; }
       <tr><th>Header</th><th>Value</th><th>Used on</th></tr>
     </thead><tbody>
       <tr><td><code>Authorization</code></td><td><code>Token &lt;your-token&gt;</code></td><td>Steps 1, 3, 4</td></tr>
-      <tr><td><code>Referer</code></td><td>Your PREP portal URL, e.g. <code>https://elpaso.prep.continualengine.com/</code></td><td>Steps 1, 3, 4</td></tr>
+      <tr><td><code>Referer</code></td><td>Your PREP portal URL, e.g. <code>https://app.prep.continualengine.com/</code></td><td>Steps 1, 3, 4</td></tr>
       <tr><td><code>Accept</code></td><td><code>application/json, text/plain, */*</code></td><td>Steps 1, 3, 4</td></tr>
       <tr><td><code>Content-Type</code></td><td><code>application/json</code></td><td>Step 3 only (step 1 is sent as <code>multipart/form-data</code>)</td></tr>
     </tbody></table>
@@ -331,7 +331,7 @@ nav#toc li.has-active > ul.toc-list-h2 { display: block; }
     <table><thead>
       <tr><th>Key</th><th>Description</th></tr>
     </thead><tbody>
-      <tr><td><code>url</code></td><td>Signed S3 URL to <code>PUT</code> the file to (see <a href="#upload-file">3.2 Upload file</a>). It is valid for the number of seconds in its <code>X-Amz-Expires</code> parameter (currently <code>3600</code>, i.e. 1 hour).</td></tr>
+      <tr><td><code>url</code></td><td>Signed S3 URL to <code>PUT</code> the file to (see <a href="#upload-file">3.2 Upload file</a>).</td></tr>
       <tr><td><code>order_id</code></td><td>ID of the new order. Pass it to <a href="#submit-order">3.3</a>, and use it to find the order in <a href="#order-status">3.4</a>.</td></tr>
       <tr><td><code>pdf_via_s3</code></td><td><code>true</code> when the file is to be uploaded directly to S3 using <code>url</code>.</td></tr>
       <tr><td><code>rsp_file_path</code></td><td>S3 key the file is stored under. Pass it in <code>s3_files_list</code> in <a href="#submit-order">3.3</a>.</td></tr>
@@ -356,7 +356,7 @@ nav#toc li.has-active > ul.toc-list-h2 { display: block; }
       <button class="copy-btn" onclick="copyCode(this)">Copy</button>
 <pre><code>curl <span class="hl-k">--location</span> <span class="hl-s">'https://ingprfl.continualengine.com/api/upload/'</span> \
 <span class="hl-k">--header</span> <span class="hl-s">'Authorization: Token &lt;your-token&gt;'</span> \
-<span class="hl-k">--header</span> <span class="hl-s">'Referer: https://elpaso.prep.continualengine.com/'</span> \
+<span class="hl-k">--header</span> <span class="hl-s">'Referer: https://app.prep.continualengine.com/'</span> \
 <span class="hl-k">--header</span> <span class="hl-s">'Accept: application/json, text/plain, */*'</span> \
 <span class="hl-k">--form</span> <span class="hl-s">'upload_type="ui"'</span> \
 <span class="hl-k">--form</span> <span class="hl-s">'file_name="Paper_with_Corrections.pdf"'</span> \
@@ -371,7 +371,7 @@ url = <span class="hl-s">"https://ingprfl.continualengine.com/api/upload/"</span
 
 headers = {
     <span class="hl-s">"Authorization"</span>: <span class="hl-s">"Token &lt;your-token&gt;"</span>,
-    <span class="hl-s">"Referer"</span>: <span class="hl-s">"https://elpaso.prep.continualengine.com/"</span>,
+    <span class="hl-s">"Referer"</span>: <span class="hl-s">"https://app.prep.continualengine.com/"</span>,
     <span class="hl-s">"Accept"</span>: <span class="hl-s">"application/json, text/plain, */*"</span>,
 }
 
@@ -484,7 +484,7 @@ ETag: "&lt;etag&gt;"</code></pre>
       <button class="copy-btn" onclick="copyCode(this)">Copy</button>
 <pre><code>curl <span class="hl-k">--location</span> <span class="hl-s">'https://clsprweb.continualengine.com/file-upload/unified-upload/'</span> \
 <span class="hl-k">--header</span> <span class="hl-s">'Authorization: Token &lt;your-token&gt;'</span> \
-<span class="hl-k">--header</span> <span class="hl-s">'Referer: https://elpaso.prep.continualengine.com/'</span> \
+<span class="hl-k">--header</span> <span class="hl-s">'Referer: https://app.prep.continualengine.com/'</span> \
 <span class="hl-k">--header</span> <span class="hl-s">'Accept: application/json, text/plain, */*'</span> \
 <span class="hl-k">--header</span> <span class="hl-s">'Content-Type: application/json'</span> \
 <span class="hl-k">--data</span> <span class="hl-s">'{
@@ -505,7 +505,7 @@ url = <span class="hl-s">"https://clsprweb.continualengine.com/file-upload/unifi
 
 headers = {
     <span class="hl-s">"Authorization"</span>: <span class="hl-s">"Token &lt;your-token&gt;"</span>,
-    <span class="hl-s">"Referer"</span>: <span class="hl-s">"https://elpaso.prep.continualengine.com/"</span>,
+    <span class="hl-s">"Referer"</span>: <span class="hl-s">"https://app.prep.continualengine.com/"</span>,
     <span class="hl-s">"Accept"</span>: <span class="hl-s">"application/json, text/plain, */*"</span>,
 }
 
@@ -580,7 +580,7 @@ response = requests.<span class="hl-f">post</span>(url, headers=headers, json=pa
       <button class="copy-btn" onclick="copyCode(this)">Copy</button>
 <pre><code>curl <span class="hl-k">--location</span> <span class="hl-s">'https://clsprweb.continualengine.com/remediation/sales/all_files_user_v1/?offset=0&amp;limit=20&amp;search=1425'</span> \
 <span class="hl-k">--header</span> <span class="hl-s">'Authorization: Token &lt;your-token&gt;'</span> \
-<span class="hl-k">--header</span> <span class="hl-s">'Referer: https://elpaso.prep.continualengine.com/'</span> \
+<span class="hl-k">--header</span> <span class="hl-s">'Referer: https://app.prep.continualengine.com/'</span> \
 <span class="hl-k">--header</span> <span class="hl-s">'Accept: application/json, text/plain, */*'</span></code></pre>
     </div>
     <div class="code-block lang-python">
@@ -591,7 +591,7 @@ url = <span class="hl-s">"https://clsprweb.continualengine.com/remediation/sales
 
 headers = {
     <span class="hl-s">"Authorization"</span>: <span class="hl-s">"Token &lt;your-token&gt;"</span>,
-    <span class="hl-s">"Referer"</span>: <span class="hl-s">"https://elpaso.prep.continualengine.com/"</span>,
+    <span class="hl-s">"Referer"</span>: <span class="hl-s">"https://app.prep.continualengine.com/"</span>,
     <span class="hl-s">"Accept"</span>: <span class="hl-s">"application/json, text/plain, */*"</span>,
 }
 
@@ -688,7 +688,7 @@ files = order[<span class="hl-s">"files_list"</span>] <span class="hl-k">or</spa
 <pre><code><span class="hl-c"># 1st file - no order_id, creates the order</span>
 curl <span class="hl-k">--location</span> <span class="hl-s">'https://ingprfl.continualengine.com/api/upload/'</span> \
 <span class="hl-k">--header</span> <span class="hl-s">'Authorization: Token &lt;your-token&gt;'</span> \
-<span class="hl-k">--header</span> <span class="hl-s">'Referer: https://elpaso.prep.continualengine.com/'</span> \
+<span class="hl-k">--header</span> <span class="hl-s">'Referer: https://app.prep.continualengine.com/'</span> \
 <span class="hl-k">--header</span> <span class="hl-s">'Accept: application/json, text/plain, */*'</span> \
 <span class="hl-k">--form</span> <span class="hl-s">'upload_type="ui"'</span> \
 <span class="hl-k">--form</span> <span class="hl-s">'file_name="Looking_Paper_2 (2).pdf"'</span> \
@@ -698,7 +698,7 @@ curl <span class="hl-k">--location</span> <span class="hl-s">'https://ingprfl.co
 <span class="hl-c"># 2nd file onwards - add order_id from the 1st response</span>
 curl <span class="hl-k">--location</span> <span class="hl-s">'https://ingprfl.continualengine.com/api/upload/'</span> \
 <span class="hl-k">--header</span> <span class="hl-s">'Authorization: Token &lt;your-token&gt;'</span> \
-<span class="hl-k">--header</span> <span class="hl-s">'Referer: https://elpaso.prep.continualengine.com/'</span> \
+<span class="hl-k">--header</span> <span class="hl-s">'Referer: https://app.prep.continualengine.com/'</span> \
 <span class="hl-k">--header</span> <span class="hl-s">'Accept: application/json, text/plain, */*'</span> \
 <span class="hl-k">--form</span> <span class="hl-s">'upload_type="ui"'</span> \
 <span class="hl-k">--form</span> <span class="hl-s">'file_name="Art_History_Terms.pdf"'</span> \
@@ -714,7 +714,7 @@ curl <span class="hl-k">--location</span> <span class="hl-s">'https://ingprfl.co
 url = <span class="hl-s">"https://ingprfl.continualengine.com/api/upload/"</span>
 headers = {
     <span class="hl-s">"Authorization"</span>: <span class="hl-s">"Token &lt;your-token&gt;"</span>,
-    <span class="hl-s">"Referer"</span>: <span class="hl-s">"https://elpaso.prep.continualengine.com/"</span>,
+    <span class="hl-s">"Referer"</span>: <span class="hl-s">"https://app.prep.continualengine.com/"</span>,
     <span class="hl-s">"Accept"</span>: <span class="hl-s">"application/json, text/plain, */*"</span>,
 }
 
@@ -826,7 +826,7 @@ curl <span class="hl-k">-s</span> <span class="hl-k">-X</span> PUT <span class="
       <button class="copy-btn" onclick="copyCode(this)">Copy</button>
 <pre><code>curl <span class="hl-k">--location</span> <span class="hl-s">'https://clsprweb.continualengine.com/file-upload/unified-upload/'</span> \
 <span class="hl-k">--header</span> <span class="hl-s">'Authorization: Token &lt;your-token&gt;'</span> \
-<span class="hl-k">--header</span> <span class="hl-s">'Referer: https://elpaso.prep.continualengine.com/'</span> \
+<span class="hl-k">--header</span> <span class="hl-s">'Referer: https://app.prep.continualengine.com/'</span> \
 <span class="hl-k">--header</span> <span class="hl-s">'Accept: application/json, text/plain, */*'</span> \
 <span class="hl-k">--header</span> <span class="hl-s">'Content-Type: application/json'</span> \
 <span class="hl-k">--data</span> <span class="hl-s">'{
