@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PREP RSP Upload API Documentation</title>
+<title>PREP Remediation Service Upload API Documentation</title>
 <link rel="icon" type="image/svg+xml" href="./Images/prep-icon.svg">
 <link rel="shortcut icon" type="image/svg+xml" href="./Images/prep-icon.svg">
-<meta name="description" content="Documentation for the PREP RSP (Remediation Service) Upload API">
+<meta name="description" content="Documentation for the PREP Remediation Service Upload API">
 <style>
 /* ---------- Reset & base ---------- */
 * { box-sizing: border-box; }
@@ -221,8 +221,8 @@ nav#toc li.has-active > ul.toc-list-h2 { display: block; }
 
 <div class="sidebar">
   <div class="brand">
-    <div class="brand-name">PREP &middot; RSP Upload API</div>
-    <div class="brand-sub">Remediation Service &middot; API Reference</div>
+    <div class="brand-name">PREP &middot; Remediation Service API</div>
+    <div class="brand-sub">API Reference</div>
   </div>
   <div class="search-wrap">
     <input type="text" placeholder="Search" oninput="filterNav(this.value)">
@@ -254,19 +254,19 @@ nav#toc li.has-active > ul.toc-list-h2 { display: block; }
 <section class="doc-section" id="introduction-and-overview">
   <div class="text-col">
     <h1>1. Uploading a file for remediation</h1>
-    <p>Sending a file to the CE team for remediation (RSP) takes four API calls:</p>
+    <p>Submitting a file to the remediation service is a four-step process, with one API call for each step:</p>
     <ol>
-      <li><strong>Start the upload:</strong> <code>POST /api/upload/</code><br>
-        Creates the order and returns a signed S3 URL for the file, plus the <code>order_id</code>, <code>rsp_file_path</code> and <code>doc_file_id</code> you need later.</li>
+      <li><strong>Initiate the upload:</strong> <code>POST /api/upload/</code><br>
+        Creates a remediation order and returns a pre-signed S3 upload URL, along with the <code>order_id</code>, <code>rsp_file_path</code> and <code>doc_file_id</code> required in step 3.</li>
       <li><strong>Upload the file:</strong> <code>PUT https://col1prp1.s3.amazonaws.com/&hellip;/signed_url</code><br>
-        Send the PDF straight to the signed <code>url</code> returned in step 1.</li>
+        Upload the PDF directly to the pre-signed <code>url</code> returned in step 1.</li>
       <li><strong>Submit the order:</strong> <code>POST /file-upload/unified-upload/</code><br>
-        Tells PREP the file is uploaded and passes the order to the CE team.</li>
-      <li><strong>Check the status:</strong> <code>GET /remediation/sales/all_files_user_v1/</code><br>
-        Lists your orders with their <code>job_status</code> and the <code>original_file_link</code> download link.</li>
+        Confirms the upload and submits the order to the CE team for remediation.</li>
+      <li><strong>Poll for status:</strong> <code>GET /remediation/sales/all_files_user_v1/</code><br>
+        Returns the list of orders with their current <code>job_status</code> and the <code>original_file_link</code> for downloading the source file.</li>
     </ol>
     <aside>Uploading the file to S3 in step 2 does not submit the order. Until step 3 is called, the CE team will not receive it.</aside>
-    <p>To send <strong>several files in one order</strong>, repeat steps 1 and 2 once per file, then call step 3 once for all of them. See <a href="#bulk-upload">3.5 Bulk upload</a>.</p>
+    <p>To send <strong>several files in one order</strong>, repeat steps 1 and 2 once per file, then call step 3 once for all of them (maximum 20 files per order). See <a href="#bulk-upload">3.5 Bulk upload</a>.</p>
   </div>
   <div class="code-col"></div>
 </section>
@@ -296,7 +296,7 @@ nav#toc li.has-active > ul.toc-list-h2 { display: block; }
 <section class="doc-section" id="api-specs">
   <div class="text-col">
     <h1>3. API Specs</h1>
-    <p>The RSP flow uses <strong>two different base URLs</strong>. Each endpoint below names the one it belongs to.</p>
+    <p>The remediation service flow uses <strong>two different base URLs</strong>. Each endpoint below names the one it belongs to.</p>
     <table><thead>
       <tr><th>Base URL</th><th>Used for</th></tr>
     </thead><tbody>
@@ -313,7 +313,7 @@ nav#toc li.has-active > ul.toc-list-h2 { display: block; }
 <section class="doc-section" id="initiate-upload">
   <div class="text-col">
     <h2>3.1 Initiate upload API</h2>
-    <h3>3.1.1 Create an RSP order and get an upload URL</h3>
+    <h3>3.1.1 Create a remediation order and get a pre-signed S3 upload URL</h3>
     <blockquote><p>POST the file details to create the order and receive a signed S3 upload URL.</p></blockquote>
     <p><strong>Endpoint:</strong> <code>POST /api/upload/</code></p>
     <p><strong>Base URL:</strong> <code>https://ingprfl.continualengine.com</code></p>
@@ -323,7 +323,7 @@ nav#toc li.has-active > ul.toc-list-h2 { display: block; }
     </thead><tbody>
       <tr><td><code>upload_type</code></td><td>string</td><td>Always <code>"ui"</code>.</td></tr>
       <tr><td><code>file_name</code></td><td>string</td><td>Name of the file being uploaded, e.g. <code>"Paper_with_Corrections.pdf"</code>.</td></tr>
-      <tr><td><code>via_rsp</code></td><td>string</td><td>Always <code>"true"</code>. Marks the upload as a remediation (RSP) order.</td></tr>
+      <tr><td><code>via_rsp</code></td><td>string</td><td>Always <code>"true"</code>. Marks the upload as a remediation service order.</td></tr>
       <tr><td><code>instructions</code></td><td>string</td><td>Free-text notes for the CE team. Can be empty.</td></tr>
       <tr><td><code>order_id</code> <em>(optional)</em></td><td>string</td><td>Bulk upload only. Leave it out to create a new order; send it to add this file to an existing order. See <a href="#bulk-upload">3.5 Bulk upload</a>.</td></tr>
     </tbody></table>
@@ -464,7 +464,7 @@ ETag: "&lt;etag&gt;"</code></pre>
       <tr><td><code>s3_files_list</code></td><td>array of strings</td><td><code>[rsp_file_path]</code> from 3.1</td></tr>
       <tr><td><code>original_file_names</code></td><td>array of strings</td><td>The <code>file_name</code> you sent in 3.1</td></tr>
       <tr><td><code>doc_file_ids</code></td><td>array of integers</td><td><code>[doc_file_id]</code> from 3.1</td></tr>
-      <tr><td><code>via_rsp</code></td><td>boolean</td><td>Always <code>true</code></td></tr>
+      <tr><td><code>via_rsp</code></td><td>string</td><td>Always <code>"true"</code></td></tr>
       <tr><td><code>order_id</code></td><td>integer</td><td><code>order_id</code> from 3.1</td></tr>
       <tr><td><code>upload_type</code></td><td>string</td><td>Always <code>"single"</code></td></tr>
       <tr><td><code>instructions</code></td><td>string</td><td>The same <code>instructions</code> you sent in 3.1</td></tr>
@@ -491,7 +491,7 @@ ETag: "&lt;etag&gt;"</code></pre>
   "s3_files_list": ["media/files/remediation/inputs/20261218031036192414_Paper_with_Corrections.pdf"],
   "original_file_names": ["Paper_with_Corrections.pdf"],
   "doc_file_ids": [4121],
-  "via_rsp": true,
+  "via_rsp": "true",
   "order_id": 1425,
   "upload_type": "single",
   "instructions": "test"
@@ -513,7 +513,7 @@ payload = {
     <span class="hl-s">"s3_files_list"</span>: [init[<span class="hl-s">"rsp_file_path"</span>]],
     <span class="hl-s">"original_file_names"</span>: [<span class="hl-s">"Paper_with_Corrections.pdf"</span>],
     <span class="hl-s">"doc_file_ids"</span>: [init[<span class="hl-s">"doc_file_id"</span>]],
-    <span class="hl-s">"via_rsp"</span>: <span class="hl-n">True</span>,
+    <span class="hl-s">"via_rsp"</span>: <span class="hl-s">"true"</span>,
     <span class="hl-s">"order_id"</span>: init[<span class="hl-s">"order_id"</span>],
     <span class="hl-s">"upload_type"</span>: <span class="hl-s">"single"</span>,
     <span class="hl-s">"instructions"</span>: <span class="hl-s">"test"</span>,
@@ -549,7 +549,7 @@ response = requests.<span class="hl-f">post</span>(url, headers=headers, json=pa
       <tr><td><code>limit</code></td><td>integer</td><td>Number of orders to return per page, e.g. <code>20</code>.</td></tr>
     </tbody></table>
     <h3>Response</h3>
-    <p>The response holds a <code>results</code> array with one object per order. Each object has many keys; only the two below are needed for the RSP flow. Use the <code>order_id</code> from <a href="#initiate-upload">3.1</a> to find your order in the list.</p>
+    <p>The response holds a <code>results</code> array with one object per order. Each object has many keys; only the two below are needed for the remediation service flow. Use the <code>order_id</code> from <a href="#initiate-upload">3.1</a> to find your order in the list.</p>
     <table><thead>
       <tr><th>Key</th><th>Description</th></tr>
     </thead><tbody>
@@ -590,7 +590,7 @@ response = requests.<span class="hl-f">get</span>(url, headers=headers,
     <h3 class="col-label">Response</h3>
     <div class="code-block always">
       <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-<pre><code><span class="hl-c">// 200 - only the keys needed for RSP are shown</span>
+<pre><code><span class="hl-c">// 200 - only the keys needed for the remediation service are shown</span>
 {
   <span class="hl-k">"results"</span>: [
     {
@@ -628,6 +628,7 @@ response = requests.<span class="hl-f">get</span>(url, headers=headers,
     <blockquote><p>Call the Initiate upload API once per file. The first call creates the order; every later call adds a file to it.</p></blockquote>
     <p><strong>Endpoint:</strong> <code>POST /api/upload/</code></p>
     <p><strong>Base URL:</strong> <code>https://ingprfl.continualengine.com</code></p>
+    <aside class="warning"><strong>Limit:</strong> a bulk order can hold a maximum of <strong>20 files</strong>. To send more, split them into separate orders of up to 20 files each.</aside>
     <p>This is the same endpoint as <a href="#initiate-upload">3.1</a>. To upload 10 files in one order, call it 10 times:</p>
     <ul>
       <li><strong>First call:</strong> send the payload without <code>order_id</code>. The response gives you a new <code>order_id</code>.</li>
@@ -764,7 +765,7 @@ curl <span class="hl-k">-s</span> <span class="hl-k">-X</span> PUT <span class="
     <blockquote><p>Call the unified upload API <strong>once</strong>, listing every file in the order.</p></blockquote>
     <p><strong>Endpoint:</strong> <code>POST /file-upload/unified-upload/</code></p>
     <p><strong>Base URL:</strong> <code>https://clsprweb.continualengine.com</code></p>
-    <p>Same endpoint as <a href="#submit-order">3.3</a>, with two differences: the three arrays hold one item per file, and <code>upload_type</code> is <code>"multi"</code>.</p>
+    <p>Same endpoint as <a href="#submit-order">3.3</a>, with two differences: the three arrays hold one item per file (up to 20), and <code>upload_type</code> is <code>"multi"</code>.</p>
     <h3>Payload (application/json)</h3>
     <table><thead>
       <tr><th>Key</th><th>Value type</th><th>Where it comes from</th></tr>
@@ -772,7 +773,7 @@ curl <span class="hl-k">-s</span> <span class="hl-k">-X</span> PUT <span class="
       <tr><td><code>s3_files_list</code></td><td>array of strings</td><td>The <code>rsp_file_path</code> from every 3.5.1 response</td></tr>
       <tr><td><code>original_file_names</code></td><td>array of strings</td><td>The <code>file_name</code> you sent in every 3.5.1 call, unchanged (e.g. <code>"Looking_Paper_2 (2).pdf"</code>, even though its <code>rsp_file_path</code> has no spaces)</td></tr>
       <tr><td><code>doc_file_ids</code></td><td>array of integers</td><td>The <code>doc_file_id</code> from every 3.5.1 response</td></tr>
-      <tr><td><code>via_rsp</code></td><td>boolean</td><td>Always <code>true</code></td></tr>
+      <tr><td><code>via_rsp</code></td><td>string</td><td>Always <code>"true"</code></td></tr>
       <tr><td><code>order_id</code></td><td>string</td><td>The shared <code>order_id</code></td></tr>
       <tr><td><code>upload_type</code></td><td>string</td><td>Always <code>"multi"</code> for bulk</td></tr>
       <tr><td><code>instructions</code></td><td>string</td><td>The same <code>instructions</code> you sent in 3.5.1</td></tr>
@@ -802,7 +803,7 @@ curl <span class="hl-k">-s</span> <span class="hl-k">-X</span> PUT <span class="
   ],
   "original_file_names": ["Looking_Paper_2 (2).pdf", "Art_History_Terms.pdf"],
   "doc_file_ids": [4122, 4123],
-  "via_rsp": true,
+  "via_rsp": "true",
   "order_id": "1426",
   "upload_type": "multi",
   "instructions": "test"
@@ -816,7 +817,7 @@ payload = {
     <span class="hl-s">"s3_files_list"</span>: [i[<span class="hl-s">"rsp_file_path"</span>] <span class="hl-k">for</span> i <span class="hl-k">in</span> inits],
     <span class="hl-s">"original_file_names"</span>: [os.path.<span class="hl-f">basename</span>(p) <span class="hl-k">for</span> p <span class="hl-k">in</span> paths],
     <span class="hl-s">"doc_file_ids"</span>: [i[<span class="hl-s">"doc_file_id"</span>] <span class="hl-k">for</span> i <span class="hl-k">in</span> inits],
-    <span class="hl-s">"via_rsp"</span>: <span class="hl-n">True</span>,
+    <span class="hl-s">"via_rsp"</span>: <span class="hl-s">"true"</span>,
     <span class="hl-s">"order_id"</span>: <span class="hl-f">str</span>(order_id),
     <span class="hl-s">"upload_type"</span>: <span class="hl-s">"multi"</span>,
     <span class="hl-s">"instructions"</span>: <span class="hl-s">"test"</span>,
